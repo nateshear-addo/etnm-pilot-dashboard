@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RaceTrac — Guest Experience Competition (Earn the Next Moment) | Power BI Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Authentic Power BI Typography: Segoe UI & DIN-style bold numbers */
+    :root {
+      --pbi-shell-bg: #252423;
+      --pbi-toolbar-bg: #F3F2F1;
+      --pbi-canvas-bg: #F3F2F1;
+      --pbi-card-bg: #FFFFFF;
+      --pbi-border: #E1DFDD;
+      --pbi-text: #252423;
+      --pbi-muted: #605E5C;
+      --pbi-teal: #118DFF;
+      --rt-navy: #001E62;
+      --rt-red: #E31837;
+      --rt-gold: #FBC02D;
+      --rt-cyan: #00A8E8;
+      --rt-neutral: #C8C6C4;
+      --rt-neg: #D9272E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: #EAEAEA;
+      color: var(--pbi-text);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .din-num {
+      font-family: 'DIN', 'Segoe UI', 'Arial Narrow', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Strict 16:9 Power BI Report Canvas (1280x720) with responsive scaling wrapper */
+    .pbi-canvas-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      padding: 14px 16px;
+      background: #E1DFDD;
+    }
+
+    .pbi-canvas {
+      margin: 0 auto;
+      width: 1280px;
+      min-width: 1280px;
+      min-height: 720px;
+      background-color: var(--pbi-canvas-bg);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14), 0 0 1px rgba(0, 0, 0, 0.25);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Native Power BI Visual Container & Hover Header */
+    .pbi-visual {
+      background: var(--pbi-card-bg);
+      border: 1px solid var(--pbi-border);
+      border-radius: 4px;
+      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+
+    .pbi-visual:hover {
+      border-color: #B3B0AD;
+    }
+
+    .pbi-visual.pillar-action-card:hover {
+      border-color: #001E62;
+      box-shadow: 0 2px 8px rgba(0, 30, 98, 0.10);
+    }
+
+    .pbi-visual-header {
+      position: absolute;
+      top: -22px;
+      right: 2px;
+      background: #FFFFFF;
+      border: 1px solid #D2D0CE;
+      border-radius: 3px;
+      padding: 1px 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+      z-index: 25;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .pbi-visual:hover .pbi-visual-header {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Native Power BI Slicer Dropdown */
+    .pbi-slicer {
+      background: #FFFFFF;
+      border: 1px solid #8A8886;
+      border-radius: 2px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11.5px;
+      color: #252423;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pbi-slicer:hover {
+      border-color: #323130;
+      background: #FAF9F8;
+    }
+
+    /* Power BI Context / Right-Click Menu */
+    .pbi-context-menu {
+      position: fixed;
+      background: #FFFFFF;
+      border: 1px solid #D2D0CE;
+      border-radius: 2px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.16);
+      z-index: 100;
+      min-width: 220px;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+
+    /* PBI Architecture Callout Badges */
+    .arch-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: #001E62;
+      color: #FBC02D;
+      border: 1px solid #FBC02D;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+      z-index: 30;
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      letter-spacing: 0.02em;
+    }
+
+    /* Custom thin scrollbar for Power BI Matrix */
+    .pbi-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .pbi-scroll::-webkit-scrollbar-track {
+      background: #F3F2F1;
+    }
+    .pbi-scroll::-webkit-scrollbar-thumb {
+      background: #C8C6C4;
+      border-radius: 2px;
+    }
+    .pbi-scroll::-webkit-scrollbar-thumb:hover {
+      background: #8A8886;
+    }
+
+    /* Report Page Tab Styling */
+    .pbi-tab {
+      height: 32px;
+      padding: 0 14px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-right: 1px solid #D2D0CE;
+      cursor: pointer;
+      color: #605E5C;
+      background: #F3F2F1;
+      transition: background 0.12s ease;
+    }
+    .pbi-tab:hover {
+      background: #EDEBE9;
+      color: #252423;
+    }
+    .pbi-tab.active {
+      background: #FFFFFF;
+      color: #252423;
+      font-weight: 600;
+      border-bottom: 3px solid #E31837;
+    }
+
+    /* Native Power BI Button Slicer (Field Parameter) */
+    .pbi-btn-slicer-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 2px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .pbi-btn-slicer-item {
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+    .pbi-btn-slicer-item.active {
+      background: #FFFFFF;
+      color: #001E62;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .pbi-btn-slicer-item:not(.active) {
+      color: #E1DFDD;
+    }
+    .pbi-btn-slicer-item:not(.active):hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- OPTIONAL ARCHITECTURE SPEC BANNER (VISIBLE WHEN TOGGLED ON) -->
+  <div id="archBanner" class="hidden bg-[#001E62] text-white px-4 py-2 text-[11.5px] border-b border-[#E31837] flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="bg-[#FBC02D] text-[#001E62] font-bold px-1.5 py-0.5 rounded-[2px] text-[10px]">POWER BI ARCHITECTURE SPEC</span>
+      <span>16:9 Canvas (1280&times;720) &bull; Bookmark Navigator Leaderboard (Official Rank, Most Improved, GM-Pair Improvement) &bull; Pillar Card Drillthrough Action Buttons &bull; Baseline 1–2 + Weeks 1–8 DAX.</span>
+    </div>
+    <button onclick="toggleArchNotes()" class="text-[#FBC02D] underline font-semibold cursor-pointer">Hide specs</button>
+  </div>
+
+  <!-- 2. POWER BI REPORT CANVAS WRAPPER (STRICT 16:9 1280x720) -->
+  <main class="flex-1 pbi-canvas-wrapper items-center">
+    <div id="pbiReportCanvas" class="pbi-canvas">
+
+      <!-- RACETRAC TOP HEADER BANNER (48px height + 3px red accent bar) -->
+      <div class="bg-[#001E62] text-white h-[48px] px-4 flex items-center justify-between border-b-[3px] border-[#E31837] shrink-0 relative">
+        <div class="arch-badge hidden">Shape Banner + RLS Slicers</div>
+        <div class="flex items-center gap-3.5">
+          <div class="font-extrabold text-[21px] tracking-tight leading-none">RaceTrac</div>
+          <div class="h-6 w-[1px] bg-white/25"></div>
+          <div>
+            <div class="text-[9px] font-bold tracking-[0.09em] uppercase text-[#93B4F5] leading-tight">GUEST EXPERIENCE COMPETITION</div>
+            <div class="font-bold text-[14px] leading-tight">Earn the Next Moment</div>
+          </div>
+        </div>
+
+        <!-- Right Side: Store RLS Slicer + Competition Week Slicer -->
+        <div class="flex items-center gap-2.5">
+          <!-- Store RLS Slicer -->
+          <div class="flex items-center gap-1 relative">
+            <span class="text-[9.5px] uppercase tracking-wider text-[#93B4F5] font-semibold">Store:</span>
+            <div id="storeSlicerBtn" onclick="toggleDropdown('storeDropdown')" class="pbi-slicer min-w-[155px]">
+              <span id="storeSlicerLabel" class="font-semibold text-[#252423]">Store #0563 - B. Kim</span>
+              <svg class="w-3 h-3 text-[#605E5C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div id="storeDropdown" class="hidden absolute right-0 top-[30px] w-64 bg-white text-[#252423] border border-[#8A8886] shadow-lg z-50 max-h-72 overflow-y-auto pbi-scroll">
+              <div class="px-2.5 py-1 bg-[#F3F2F1] border-b border-[#E1DFDD] text-[10px] font-bold text-[#605E5C] uppercase">GM Pair Stores (Kim &amp; Ortiz)</div>
+              <div id="storeDropdownList"></div>
+            </div>
+          </div>
+
+          <!-- Competition Week Slicer -->
+          <div class="flex items-center gap-1 relative">
+            <span class="text-[9.5px] uppercase tracking-wider text-[#93B4F5] font-semibold">Through:</span>
+            <div id="weekSlicerBtn" onclick="toggleDropdown('weekDropdown')" class="pbi-slicer min-w-[185px]">
+              <span id="weekSlicerLabel" class="font-semibold text-[#252423]">Week 8 (Scored · Mar 16–22)</span>
+              <svg class="w-3 h-3 text-[#605E5C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div id="weekDropdown" class="hidden absolute right-0 top-[30px] w-64 bg-white text-[#252423] border border-[#8A8886] shadow-lg z-50 max-h-72 overflow-y-auto pbi-scroll">
+              <div class="px-2.5 py-1 bg-[#F3F2F1] border-b border-[#E1DFDD] text-[10px] font-bold text-[#605E5C] uppercase">Competition Timeline (10 Weeks Total)</div>
+              <div id="weekDropdownList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BASELINE STATUS CALLOUT STRIP (VISIBLE IN BASELINE 1-2) -->
+      <div id="modeAlertBanner" class="hidden bg-[#FFF8E1] border-b border-[#FBC02D] px-3.5 py-1 flex items-center justify-between text-[11px] text-[#252423] shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="modeAlertBadge" class="bg-[#D97706] text-white font-bold px-1.5 py-[1px] rounded-[2px] text-[9.5px] uppercase tracking-wider">BASELINE PERIOD</span>
+          <span id="modeAlertText" class="font-medium">Viewing Baseline period — Official Competition Standings begin in Week 1.</span>
+        </div>
+        <button id="modeAlertActionBtn" onclick="selectWeek(10)" class="bg-[#001E62] text-white font-semibold px-2.5 py-0.5 rounded-[2px] text-[10.5px] hover:bg-[#002B8C] cursor-pointer transition shrink-0">
+          Jump to Week 8 (Final Scored)
+        </button>
+      </div>
+
+      <!-- =====================================================================
+           PAGE 1: EXECUTIVE OVERVIEW (DEFAULT 1280x672 BODY)
+           ===================================================================== -->
+      <div id="page-overview" class="flex-1 p-3 grid grid-cols-12 gap-3 min-h-0 overflow-hidden">
+
+        <!-- LEFT 8 COLUMNS: HERO BLUE CARD + CUMULATIVE SCORE COMPONENTS + PILLAR SECTIONS -->
+        <div class="col-span-8 flex flex-col justify-between min-h-0">
+
+          <!-- TOP HERO NAVY NEW CARD VISUAL (Compact Height — Still Slightly Taller Than Top 3 White Cards) -->
+          <div id="heroKpiCard" class="h-[120px] shrink-0 pbi-visual !bg-[#001E62] !border-[#001E62] text-white px-5 py-2.5 grid grid-cols-2 gap-5 relative">
+            <div class="arch-badge hidden">New Card Visual (2 Callout Groups: Cumulative Score + Rank | Score Improvement + Rank)</div>
+            <div class="pbi-visual-header">
+              <span class="text-[9.5px] font-semibold text-[#605E5C]">New Card</span>
+              <button onclick="showInfoToast('DAX: [Official Cumulative Score] = CALCULATE([Composite], WeekType = &quot;Scored&quot; && WeekNum <= SelectedWeek) | [Score Improvement] = [Official Cumulative Score] - [Baseline Score]')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer" title="View DAX Formula">&fnof;x</button>
+            </div>
+
+            <!-- Side 1: Official Cumulative Score + Overall Rank -->
+            <div class="pr-2 flex flex-col justify-between h-full">
+              <div id="heroScoreLabel" class="text-[13px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight">
+                Cumulative Composite Score
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex items-baseline gap-1.5">
+                    <span id="heroScoreVal" class="din-num font-bold text-[38px] leading-none text-white">82%</span>
+                  </div>
+                  <div id="heroScoreDelta" class="text-[12px] text-white/85 font-medium leading-tight truncate">
+                    cumulative score during competition period
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                  <div class="flex items-baseline gap-1">
+                    <span id="heroRankVal" class="din-num font-bold text-[38px] leading-none text-white">#4</span>
+                    <span class="text-[14px] text-white/75 font-semibold">/ 20</span>
+                  </div>
+                  <span class="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side 2: Score Improvement + Improvement Rank -->
+            <div class="pl-5 border-l border-white/20 flex flex-col justify-between h-full">
+              <div class="text-[13px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight">
+                Score Improvement
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex items-baseline gap-1.5">
+                    <span id="heroImpDeltaVal" class="din-num font-bold text-[38px] leading-none text-[#38BDF8]">+7.2</span>
+                    <span class="text-[14px] text-[#38BDF8]/85 font-semibold">pts</span>
+                  </div>
+                  <div id="heroBaselineRef" class="text-[12px] text-white/85 font-medium leading-tight truncate">
+                    vs. 74.8 baseline score
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                  <div class="flex items-baseline gap-1">
+                    <span id="heroImpRankVal" class="din-num font-bold text-[38px] leading-none text-[#38BDF8]">#2</span>
+                    <span id="heroImpRankTotal" class="text-[14px] text-[#38BDF8]/85 font-semibold">/ 20</span>
+                  </div>
+                  <span class="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NEW SECTION: CUMULATIVE SCORE COMPONENTS (Top 3 White Cards — Slightly Larger Than Bottom 6) -->
+          <div class="shrink-0 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+              <h2 class="font-bold text-[14px] text-[#001E62] leading-tight">Cumulative Score Components</h2>
+            </div>
+            <div class="h-[112px] grid grid-cols-3 gap-3">
+              <!-- CARD 1: PILLAR QUALITY -->
+              <div class="pbi-visual px-3.5 py-2.5 h-full flex flex-col justify-between">
+                <div class="arch-badge hidden">New Card + Bullet Bar (Quality %)</div>
+                <div class="pbi-visual-header">
+                  <span class="text-[9.5px] font-semibold text-[#605E5C]">Pillar Quality</span>
+                  <button onclick="showInfoToast('DAX: DIVIDE([Hospitality Quality] + [RaceTrac Ready Quality], 34)')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold tracking-[0.07em] uppercase text-[#605E5C]">PILLAR QUALITY</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 my-auto items-center">
+                  <div class="pr-2 border-r border-[#E1DFDD] flex flex-col justify-between">
+                    <div class="text-[8.5px] font-bold uppercase tracking-tight text-[#605E5C] leading-tight">RTR Hospitality</div>
+                    <div class="din-num font-bold text-[22px] leading-none text-[#001E62] mt-1" id="kpiHospQualVal">80%</div>
+                    <div class="w-full h-[4px] bg-[#E1DFDD] rounded-[1px] overflow-hidden mt-1.5">
+                      <div id="kpiHospQualBar" class="h-full bg-[#001E62] transition-all duration-300" style="width: 80%;"></div>
+                    </div>
+                  </div>
+                  <div class="pl-1 flex flex-col justify-between">
+                    <div class="text-[8.5px] font-bold uppercase tracking-tight text-[#605E5C] leading-tight">RaceTrac Ready</div>
+                    <div class="din-num font-bold text-[22px] leading-none text-[#001E62] mt-1" id="kpiReadyQualVal">79%</div>
+                    <div class="w-full h-[4px] bg-[#E1DFDD] rounded-[1px] overflow-hidden mt-1.5">
+                      <div id="kpiReadyQualBar" class="h-full bg-[#001E62] transition-all duration-300" style="width: 79%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD 2: PILLAR COMPLETION -->
+              <div class="pbi-visual px-3.5 py-2.5 h-full flex flex-col justify-between">
+                <div class="arch-badge hidden">New Card + Bullet Bar</div>
+                <div class="pbi-visual-header">
+                  <span class="text-[9.5px] font-semibold text-[#605E5C]">RaceTrac Ready Pillar Completion</span>
+                  <button onclick="showInfoToast('DAX: DIVIDE([Completed Tasks], [Assigned Tasks])')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold tracking-[0.07em] uppercase text-[#605E5C]">RACETRAC READY PILLAR COMPLETION</span>
+                </div>
+                <div>
+                  <div class="din-num font-bold text-[25px] leading-none text-[#001E62]" id="kpiCompVal">88%</div>
+                  <div class="w-full h-[5px] bg-[#E1DFDD] rounded-[1px] overflow-hidden mt-1.5">
+                    <div id="kpiCompBar" class="h-full bg-[#001E62] transition-all duration-300" style="width: 88%;"></div>
+                  </div>
+                </div>
+                <div id="kpiCompSub" class="text-[9.5px] text-[#605E5C] leading-tight">
+                  cumulative task completion (competition period)
+                </div>
+              </div>
+
+              <!-- CARD 3: GUEST IMPACT -->
+              <div onclick="switchPage('drillthrough')" class="pbi-visual pillar-action-card px-3.5 py-2.5 h-full flex flex-col justify-between cursor-pointer">
+                <div class="arch-badge hidden">New Card + Bullet Bar</div>
+                <div class="pbi-visual-header">
+                  <span class="text-[9.5px] font-semibold text-[#605E5C]">Guest Impact</span>
+                  <button onclick="event.stopPropagation(); showInfoToast('DAX: 0.50 * ([Read the Room Impact 1-5] / 5) + 0.50 * ([RaceTrac Ready Impact 1-3] / 3)')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold tracking-[0.07em] uppercase text-[#605E5C]">GUEST IMPACT</span>
+                </div>
+                <div>
+                  <div class="din-num font-bold text-[25px] leading-none text-[#001E62]" id="kpiImpVal">85%</div>
+                  <div class="w-full h-[5px] bg-[#E1DFDD] rounded-[1px] overflow-hidden mt-1.5">
+                    <div id="kpiImpBar" class="h-full bg-[#001E62] transition-all duration-300" style="width: 85%;"></div>
+                  </div>
+                </div>
+                <div id="kpiImpSub" class="text-[9.5px] text-[#605E5C] leading-tight">
+                  cumulative rating (greens - reds)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GROUP 1: READ THE ROOM HOSPITALITY (SUB-COMPONENTS) -->
+          <div class="shrink-0 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+              <span class="text-[10px] font-bold tracking-[0.08em] uppercase text-[#E31837] block leading-tight">Read the Room Hospitality</span>
+            </div>
+            <div id="pillarGridTop" class="h-[104px] grid grid-cols-3 gap-3">
+              <!-- Pillars 1-3 injected via JS -->
+            </div>
+          </div>
+
+          <!-- GROUP 2: RACETRAC READY (SUB-COMPONENTS) -->
+          <div class="shrink-0 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+              <span class="text-[10px] font-bold tracking-[0.08em] uppercase text-[#E31837] block leading-tight">RaceTrac Ready</span>
+            </div>
+            <div id="pillarGridBottom" class="h-[104px] grid grid-cols-3 gap-3">
+              <!-- Pillars 4-6 injected via JS -->
+            </div>
+          </div>
+
+          <!-- POWER BI CANVAS FOOTNOTE -->
+          <div class="text-[9.5px] text-[#605E5C] leading-tight shrink-0">
+            <b>Competition Structure:</b> Baseline 1 and Baseline 2 are the first two weeks to establish starting benchmarks. Official scoring will be cumulative over the following weeks 1–8.
+          </div>
+        </div>
+
+        <!-- RIGHT 4 COLUMNS: FULL-HEIGHT NATIVE POWER BI TABLE / MATRIX WITH BOOKMARK NAVIGATOR TABS -->
+        <div class="col-span-4 pbi-visual p-2.5 flex flex-col min-h-0 relative">
+          <div class="arch-badge hidden">Matrix Visual + Bookmark Navigator (3 Views)</div>
+          <div class="pbi-visual-header">
+            <span class="text-[9.5px] font-semibold text-[#605E5C]">Matrix Visual</span>
+            <button onclick="switchPage('drillthrough')" class="text-[#001E62] hover:underline text-[9.5px] font-bold cursor-pointer">Data Drill Down &rarr;</button>
+          </div>
+
+          <!-- Leaderboard Title + Active Scope Subtitle -->
+          <div class="flex items-baseline justify-between mb-1 shrink-0">
+            <h2 class="font-bold text-[14.5px] text-[#001E62] leading-none">Leaderboard</h2>
+            <span id="lbSubtitle" class="text-[9.5px] text-[#605E5C]">Official Cumulative &middot; 20 stores</span>
+          </div>
+
+          <!-- Sort By Label + Native Power BI Bookmark Navigator / Button Slicer Tabs -->
+          <div class="flex items-center gap-1.5 mb-1.5 shrink-0">
+            <span class="text-[10px] font-bold text-[#605E5C] shrink-0">Sort by:</span>
+            <div class="flex-1 inline-flex bg-[#F3F2F1] border border-[#D2D0CE] rounded-[2px] p-[1px]">
+              <button id="lbSortOverallBtn" onclick="setLeaderboardSort('overall')" class="flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] bg-[#001E62] text-white cursor-pointer transition whitespace-nowrap">
+                Composite Score
+              </button>
+              <button id="lbSortImprovedBtn" onclick="setLeaderboardSort('improved')" class="flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] text-[#605E5C] hover:text-[#252423] cursor-pointer transition whitespace-nowrap">
+                Improvement
+              </button>
+              <button id="lbSortPairBtn" onclick="setLeaderboardSort('pair')" class="flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] text-[#605E5C] hover:text-[#252423] cursor-pointer transition whitespace-nowrap">
+                GM-Pair Improvement
+              </button>
+            </div>
+          </div>
+
+          <!-- Matrix Column Headers -->
+          <div class="grid grid-cols-12 text-[9px] font-bold uppercase tracking-wider text-[#605E5C] border-b border-[#E1DFDD] pb-1 mb-0.5 px-1 shrink-0">
+            <div class="col-span-1">Rk</div>
+            <div class="col-span-4" id="lbCol2Header">Store</div>
+            <div class="col-span-4 text-right" id="lbCol3Header">Cumul.</div>
+            <div class="col-span-3 text-right" id="lbCol4Header">vs Base</div>
+          </div>
+
+          <!-- Store or GM-Pair Rows -->
+          <div id="leaderboardMatrixBody" class="flex-1 overflow-y-auto pbi-scroll divide-y divide-[#F3F2F1]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =====================================================================
+           PAGE 2: PILLAR DRILLDOWN (1280x672 BODY)
+           Includes: Top Header + Store Score Summary | Pillar Drilldown Section (6 Title Cards + Chart) | Daily Drill Down (Daily Score Log)
+           ===================================================================== -->
+      <div id="page-drillthrough" class="hidden flex-1 p-3 flex flex-col gap-3">
+
+        <!-- Top Drilldown Header & Store Score Summary Card -->
+        <div class="pbi-visual px-4 py-2.5 flex items-center justify-between gap-6 shrink-0 bg-white h-[92px]">
+          <div class="arch-badge hidden">Drilldown Header + Store Summary New Card</div>
+
+          <!-- Left: Back Arrow + Blue Store Name -->
+          <div class="flex items-center gap-3 shrink-0">
+            <button onclick="switchPage('overview')" class="w-8 h-8 rounded-full border border-[#8A8886] hover:bg-[#F3F2F1] flex items-center justify-center text-[#252423] cursor-pointer transition shrink-0" title="Back to Executive Overview">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </button>
+            <span id="dtStoreName" class="font-bold text-[18px] text-[#001E62] tracking-tight">
+              Store #0418
+            </span>
+          </div>
+
+          <!-- Right: Official Cumulative Score & Score Improvement (White Card Format) -->
+          <div class="grid grid-cols-2 gap-6 min-w-[540px] h-full items-center">
+            <!-- Side 1: Official Cumulative Score -->
+            <div class="pr-2 flex flex-col justify-between h-full py-0.5">
+              <div class="text-[11px] font-bold tracking-[0.05em] uppercase text-[#605E5C] leading-tight">
+                Cumulative Composite Score
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex items-baseline gap-1">
+                    <span id="dtHeroScoreVal" class="din-num font-bold text-[28px] leading-none text-[#001E62]">82%</span>
+                  </div>
+                  <div class="text-[10.5px] text-[#605E5C] font-medium leading-tight">
+                    cumulative score during competition period
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                  <div class="flex items-baseline gap-1">
+                    <span id="dtHeroRankVal" class="din-num font-bold text-[28px] leading-none text-[#001E62]">#4</span>
+                    <span class="text-[12px] text-[#605E5C] font-semibold">/ 20</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side 2: Score Improvement -->
+            <div class="pl-6 border-l border-[#E1DFDD] flex flex-col justify-between h-full py-0.5">
+              <div class="text-[11px] font-bold tracking-[0.05em] uppercase text-[#605E5C] leading-tight">
+                Score Improvement
+              </div>
+              <div class="flex items-end justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex items-baseline gap-1">
+                    <span id="dtHeroImpDeltaVal" class="din-num font-bold text-[28px] leading-none text-[#0284C7]">+7.2</span>
+                    <span class="text-[12px] text-[#0284C7] font-semibold">pts</span>
+                  </div>
+                  <div id="dtHeroBaselineRef" class="text-[10.5px] text-[#605E5C] font-medium leading-tight">
+                    vs. 74.8 baseline score
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                  <div class="flex items-baseline gap-1">
+                    <span id="dtHeroImpRankVal" class="din-num font-bold text-[28px] leading-none text-[#0284C7]">#2</span>
+                    <span id="dtHeroImpRankTotal" class="text-[12px] text-[#0284C7] font-semibold">/ 20</span>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PILLAR DRILLDOWN SECTION TITLE -->
+        <div class="flex items-center shrink-0">
+          <span class="text-[16px] font-bold px-3 py-1 bg-[#001E62] text-white rounded-[2px] tracking-tight leading-snug">
+            Pillar Completion and Quality Drill Down
+          </span>
+        </div>
+
+        <!-- PILLAR DRILLDOWN BODY: 6 PILLAR CARDS ON LEFT (4 COLS) + 3 CHARTS ON RIGHT (8 COLS) -->
+        <div class="grid grid-cols-12 gap-3 shrink-0">
+          <!-- LEFT 4 COLUMNS: HOSPITALITY & RACETRAC READY PILLAR SELECTOR CARDS -->
+          <div class="col-span-4 h-[240px] pbi-visual p-2.5 flex flex-col justify-between bg-white">
+            <div class="arch-badge hidden">Pillar Selector Cards (Hospitality &amp; RaceTrac Ready)</div>
+            <div>
+              <span class="text-[9.5px] font-bold tracking-[0.08em] uppercase text-[#E31837] block leading-tight mb-1">Read the Room Hospitality</span>
+              <div id="dtPillarGridTop" class="grid grid-cols-3 gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <div>
+              <span class="text-[9.5px] font-bold tracking-[0.08em] uppercase text-[#E31837] block leading-tight mb-1">RaceTrac Ready</span>
+              <div id="dtPillarGridBottom" class="grid grid-cols-3 gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 8 COLUMNS: THREE WEEKLY PERFORMANCE DOT CHARTS (SCORE, COMPLETION, QUALITY) -->
+          <div class="col-span-8 h-[240px] pbi-visual p-2.5 flex flex-col min-h-0 bg-white">
+            <div class="arch-badge hidden">3 Side-by-Side Line & Dot Chart Visuals (Score | Completion | Quality)</div>
+            <div class="pbi-visual-header">
+              <span class="text-[9.5px] font-semibold text-[#605E5C]">3 Dot Charts</span>
+              <button onclick="showInfoToast('DAX: 3 measures over W1–W8 = [Weekly Pillar Score], [Weekly Completion %], [Weekly Quality Score]')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <h3 id="dtChartTitle" class="font-bold text-[14.5px] text-[#001E62] leading-tight">
+                Fresh, For You Food Weekly Performance
+              </h3>
+              <div id="dtChartLegend" class="flex items-center gap-3 text-[10px] text-[#605E5C] shrink-0">
+                <span class="flex items-center gap-1"><span class="inline-block w-3 border-t border-dashed border-[#00A8E8]"></span>Baseline Ref</span>
+              </div>
+            </div>
+
+            <div id="dtWeeklyChartsGrid" class="flex-1 grid grid-cols-3 gap-2 min-h-0">
+              <!-- Dynamically rendered for Hospitality (Quality + Subcomponents) vs. RaceTrac Ready (Completion + Quality) -->
+            </div>
+
+            <div id="weeklyDotTooltip" class="hidden fixed z-50 pointer-events-none bg-[#252423] text-white border border-[#001E62] rounded-[3px] px-2.5 py-1.5 shadow-lg text-[11px] leading-snug">
+              <div id="wdtTitle" class="font-bold text-[#93B4F5] mb-0.5"></div>
+              <div id="wdtScore" class="text-white font-semibold"></div>
+              <div id="wdtComp" class="text-white/90"></div>
+              <div id="wdtQual" class="text-white/90"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY SCORE LOG TABLE (TOGGLEABLE BETWEEN COMPLETION AND QUALITY) -->
+        <div id="dailyScoreLogCard" class="pbi-visual p-3.5 flex flex-col shrink-0">
+          <div class="arch-badge hidden">Table Visual — Daily Log</div>
+          <div class="pbi-visual-header">
+            <span class="text-[9.5px] font-semibold text-[#605E5C]">Table Visual</span>
+            <button onclick="showInfoToast('DAX: Daily Log grain = Date x Shift x Store; filtered by Through slicer')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div>
+              <h3 class="font-bold text-[15px] text-[#001E62] leading-tight">Daily Log</h3>
+              <p id="dailyLogSubtitle" class="text-[10.5px] text-[#605E5C] mt-0.5">
+                Daily shift log across the competition period (Jan 12–Mar 22)
+              </p>
+            </div>
+          </div>
+
+          <!-- Dynamic Table Container -->
+          <div class="border border-[#E1DFDD] rounded-[2px] overflow-x-auto max-h-[340px] overflow-y-auto pbi-scroll">
+            <table id="dailyScoreLogTable" class="w-full text-left border-collapse text-[11px]">
+              <thead id="dailyScoreLogHead" class="bg-[#F3F2F1] text-[#323130] font-bold text-[10px] uppercase tracking-wider sticky top-0 z-10 border-b border-[#D2D0CE]">
+                <!-- Populated by JS -->
+              </thead>
+              <tbody id="dailyScoreLogBody" class="divide-y divide-[#EDEBE9] bg-white">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BUSINESS IMPACT SECTION TITLE -->
+        <div class="flex items-center shrink-0">
+          <span class="text-[16px] font-bold px-3 py-1 bg-[#001E62] text-white rounded-[2px] tracking-tight leading-snug">
+            Business Impact
+          </span>
+        </div>
+
+        <!-- BUSINESS IMPACT TABLE CARD: REVENUE, BASKET SIZE, AND FREQUENCY -->
+        <div id="businessImpactCard" class="pbi-visual p-3.5 flex flex-col shrink-0">
+          <div class="arch-badge hidden">Table Visual — Revenue, Basket Size, and Frequency</div>
+          <div class="pbi-visual-header">
+            <span class="text-[9.5px] font-semibold text-[#605E5C]">Table Visual</span>
+            <button onclick="showInfoToast('DAX: Business impact metrics modeled from weekly [Composite Score] across Baseline 1–2 and Weeks 1–8')" class="text-[#605E5C] hover:text-[#252423] text-xs font-bold cursor-pointer">&fnof;x</button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div>
+              <h3 class="font-bold text-[15px] text-[#001E62] leading-tight">Revenue, Basket Size, and Frequency</h3>
+              <p id="businessImpactSubtitle" class="text-[10.5px] text-[#605E5C] mt-0.5">
+                Weekly revenue, basket size, and visit frequency for Store #0563
+              </p>
+            </div>
+          </div>
+
+          <div class="border border-[#E1DFDD] rounded-[2px] overflow-x-auto max-h-[340px] overflow-y-auto pbi-scroll">
+            <table id="businessImpactTable" class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-[#F3F2F1] text-[#323130] font-bold text-[10px] uppercase tracking-wider sticky top-0 z-10 border-b border-[#D2D0CE]">
+                <tr>
+                  <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] whitespace-nowrap">Week</th>
+                  <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap">Composite Score</th>
+                  <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap">Revenue (total)</th>
+                  <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap">Basket Size (avg)</th>
+                  <th class="py-2 px-2.5 border-b border-[#D2D0CE] text-right whitespace-nowrap">Frequency (total)</th>
+                </tr>
+              </thead>
+              <tbody id="businessImpactBody" class="divide-y divide-[#EDEBE9] bg-white">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       3. POWER BI BOTTOM REPORT PAGE TABS BAR (2 PAGES)
+       ===================================================================== -->
+  <footer class="bg-[#F3F2F1] border-t border-[#D2D0CE] h-8 px-3 flex items-center justify-between shrink-0">
+    <div class="flex items-center h-full">
+      <button id="tab-overview" onclick="switchPage('overview')" class="pbi-tab active">
+        <span>Executive Overview</span>
+      </button>
+      <button id="tab-drillthrough" onclick="switchPage('drillthrough')" class="pbi-tab">
+        <svg class="w-3 h-3 text-[#605E5C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span>Data Drill Down</span>
+      </button>
+    </div>
+
+    <div class="text-[11px] text-[#605E5C] hidden sm:flex items-center gap-3">
+      <span>Page <strong id="pageNumIndicator">1</strong> of 2</span>
+      <span>|</span>
+      <span>100% Fit to Page (16:9)</span>
+    </div>
+  </footer>
+
+  <!-- NATIVE POWER BI RIGHT-CLICK / ACTION CONTEXT MENU -->
+  <div id="pbiContextMenu" class="pbi-context-menu hidden">
+    <div class="px-3 py-1.5 text-[10.5px] font-bold text-[#605E5C] border-b border-[#E1DFDD]" id="ctxMenuHeader">
+      Pillar 6: Fresh, For You Food
+    </div>
+    <button onclick="executeDrillthroughFromMenu()" class="w-full text-left px-3 py-2 hover:bg-[#F3F2F1] flex items-center justify-between text-[#252423] font-semibold cursor-pointer">
+      <span class="flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-[#001E62]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+        <span>Drill through &rarr; Pillar Drilldown</span>
+      </span>
+    </button>
+    <button onclick="showPillarDaxFromMenu()" class="w-full text-left px-3 py-1.5 hover:bg-[#F3F2F1] flex items-center gap-2 text-[#323130] cursor-pointer">
+      <span class="w-3.5 text-center font-bold text-[#605E5C]">&fnof;x</span>
+      <span>Inspect DAX Measure Definition</span>
+    </button>
+  </div>
+
+  <!-- SUBTLE POWER BI STATUS TOAST -->
+  <div id="pbiToast" class="fixed bottom-10 right-5 bg-[#252423] text-white text-[11.5px] px-3.5 py-2 rounded-[2px] shadow-lg border-l-4 border-[#FBC02D] opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    <span id="pbiToastText">Updated view</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET: 10-WEEK SCHEDULE (BASELINE 1-2 + WEEKS 1-8), 20 STORES, 6 PILLARS
+    // =========================================================================
+    const WEEKS = [
+      { week: 1, scoredWeekNum: 0, label: 'Baseline 1 (Jan 12–18)', shortLabel: 'Base 1', axisLabel: 'B1', dateRange: 'Jan 12–18', isBaseline: true },
+      { week: 2, scoredWeekNum: 0, label: 'Baseline 2 (Jan 19–25)', shortLabel: 'Base 2', axisLabel: 'B2', dateRange: 'Jan 19–25', isBaseline: true },
+      { week: 3, scoredWeekNum: 1, label: 'Week 1 (Jan 26–Feb 1)', shortLabel: 'Wk 1', axisLabel: 'W1', dateRange: 'Jan 26–Feb 1', isBaseline: false },
+      { week: 4, scoredWeekNum: 2, label: 'Week 2 (Feb 2–8)', shortLabel: 'Wk 2', axisLabel: 'W2', dateRange: 'Feb 2–8', isBaseline: false },
+      { week: 5, scoredWeekNum: 3, label: 'Week 3 (Feb 9–15)', shortLabel: 'Wk 3', axisLabel: 'W3', dateRange: 'Feb 9–15', isBaseline: false },
+      { week: 6, scoredWeekNum: 4, label: 'Week 4 (Feb 16–22)', shortLabel: 'Wk 4', axisLabel: 'W4', dateRange: 'Feb 16–22', isBaseline: false },
+      { week: 7, scoredWeekNum: 5, label: 'Week 5 (Feb 23–Mar 1)', shortLabel: 'Wk 5', axisLabel: 'W5', dateRange: 'Feb 23–Mar 1', isBaseline: false },
+      { week: 8, scoredWeekNum: 6, label: 'Week 6 (Mar 2–8)', shortLabel: 'Wk 6', axisLabel: 'W6', dateRange: 'Mar 2–8', isBaseline: false },
+      { week: 9, scoredWeekNum: 7, label: 'Week 7 (Mar 9–15)', shortLabel: 'Wk 7', axisLabel: 'W7', dateRange: 'Mar 9–15', isBaseline: false },
+      { week: 10, scoredWeekNum: 8, label: 'Week 8 (Mar 16–22)', shortLabel: 'Wk 8', axisLabel: 'W8', dateRange: 'Mar 16–22', isBaseline: false }
+    ];
+
+    // 20 stores arranged in 10 GM pairs (indices 0&1, 2&3, ..., 18&19)
+    const STORES = [
+      { id: '0112', gm: 'D. Brooks', district: 'Atlanta North', baseScore: 91.4, baseline: 89.8, weeklyScores: [89.5, 90.1, 90.8, 91.2, 91.5, 91.8, 92.0, 92.2, 92.4, 92.6] },
+      { id: '0204', gm: 'K. Patel', district: 'Atlanta North', baseScore: 89.2, baseline: 87.6, weeklyScores: [87.2, 88.0, 88.5, 88.9, 89.3, 89.6, 89.9, 90.2, 90.4, 90.7] },
+      { id: '0319', gm: 'M. Torres', district: 'Charlotte Metro', baseScore: 88.1, baseline: 86.2, weeklyScores: [85.8, 86.6, 87.3, 87.8, 88.2, 88.5, 88.9, 89.2, 89.5, 89.8] },
+      { id: '0512', gm: 'J. Vance', district: 'Charlotte Metro', baseScore: 85.4, baseline: 81.9, weeklyScores: [81.4, 82.4, 83.6, 84.4, 85.1, 85.8, 86.5, 87.1, 87.6, 88.1] },
+      { id: '0418', gm: 'A. Morales', district: 'Metro Atlanta', baseScore: 82.0, baseline: 74.8, weeklyScores: [74.2, 75.4, 78.6, 79.8, 81.0, 81.9, 82.7, 83.4, 84.0, 84.6] },
+      { id: '0346', gm: 'L. Bennett', district: 'Metro Atlanta', baseScore: 81.5, baseline: 73.9, weeklyScores: [73.4, 74.4, 77.8, 79.0, 80.2, 81.2, 82.1, 82.9, 83.6, 84.2] },
+      { id: '0625', gm: 'R. Alvarez', district: 'Orlando Central', baseScore: 84.2, baseline: 79.5, weeklyScores: [79.0, 80.0, 81.8, 82.8, 83.7, 84.5, 85.2, 85.8, 86.4, 86.9] },
+      { id: '0708', gm: 'T. Nguyen', district: 'Orlando Central', baseScore: 80.1, baseline: 74.2, weeklyScores: [73.8, 74.6, 77.1, 78.4, 79.5, 80.5, 81.4, 82.2, 82.9, 83.5] },
+      { id: '0155', gm: 'S. Jenkins', district: 'Savannah Coast', baseScore: 83.4, baseline: 78.6, weeklyScores: [78.1, 79.1, 81.0, 82.0, 82.9, 83.7, 84.4, 85.0, 85.6, 86.1] },
+      { id: '0288', gm: 'C. Henderson', district: 'Savannah Coast', baseScore: 78.9, baseline: 73.1, weeklyScores: [72.6, 73.6, 76.0, 77.3, 78.4, 79.4, 80.3, 81.1, 81.8, 82.4] },
+      { id: '0491', gm: 'E. Ortiz', district: 'Tampa Bay', baseScore: 82.7, baseline: 77.8, weeklyScores: [77.3, 78.3, 80.2, 81.2, 82.1, 82.9, 83.6, 84.2, 84.8, 85.3] },
+      { id: '0563', gm: 'B. Kim', district: 'Tampa Bay', baseScore: 77.8, baseline: 72.4, weeklyScores: [71.9, 72.9, 75.1, 76.3, 77.4, 78.3, 79.2, 80.0, 80.7, 81.3] },
+      { id: '0639', gm: 'N. Foster', district: 'Jacksonville', baseScore: 81.1, baseline: 76.4, weeklyScores: [75.9, 76.9, 78.7, 79.7, 80.6, 81.4, 82.1, 82.7, 83.3, 83.8] },
+      { id: '0772', gm: 'H. Diaz', district: 'Jacksonville', baseScore: 76.5, baseline: 71.5, weeklyScores: [71.0, 72.0, 74.0, 75.1, 76.1, 77.0, 77.8, 78.5, 79.2, 79.8] },
+      { id: '0804', gm: 'P. Ross', district: 'Greenville Upstate', baseScore: 79.8, baseline: 75.2, weeklyScores: [74.7, 75.7, 77.4, 78.4, 79.3, 80.1, 80.8, 81.4, 82.0, 82.5] },
+      { id: '0847', gm: 'V. Shah', district: 'Greenville Upstate', baseScore: 75.4, baseline: 70.6, weeklyScores: [70.1, 71.1, 73.0, 74.0, 75.0, 75.8, 76.6, 77.3, 77.9, 78.5] },
+      { id: '0912', gm: 'G. Carter', district: 'Raleigh Durham', baseScore: 78.3, baseline: 74.0, weeklyScores: [73.5, 74.5, 76.1, 77.0, 77.9, 78.7, 79.4, 80.0, 80.6, 81.1] },
+      { id: '0956', gm: 'W. Reyes', district: 'Raleigh Durham', baseScore: 74.1, baseline: 69.8, weeklyScores: [69.3, 70.3, 72.0, 73.0, 73.9, 74.7, 75.4, 76.1, 76.7, 77.2] },
+      { id: '1008', gm: 'K. Miller', district: 'Nashville South', baseScore: 76.2, baseline: 72.1, weeklyScores: [71.6, 72.6, 74.1, 75.0, 75.8, 76.5, 77.2, 77.8, 78.4, 78.9] },
+      { id: '1044', gm: 'Y. Chen', district: 'Nashville South', baseScore: 72.5, baseline: 68.7, weeklyScores: [68.2, 69.2, 70.6, 71.5, 72.3, 73.0, 73.7, 74.3, 74.9, 75.4] }
+    ];
+
+    const BASE_PILLARS = [
+      {
+        id: 1,
+        title: 'Make Guests Feel Welcome',
+        group: 'Read the Room Hospitality',
+        isHospitality: true,
+        subcomponents: ['Greet like you mean it', 'Create sincere interactions'],
+        baseScore: 84,
+        comp: 90,
+        qual: 20.5,
+        qualMax: 25,
+        impact: 86,
+        trend: [79, 80, 82, 83, 84, 84, 85, 85, 86, 86],
+        baselineScore: 79.5
+      },
+      {
+        id: 2,
+        title: 'Make the Experience Personal',
+        group: 'Read the Room Hospitality',
+        isHospitality: true,
+        subcomponents: ['Treat guests with CARE'],
+        baseScore: 81,
+        comp: 86,
+        qual: 19.5,
+        qualMax: 25,
+        impact: 84,
+        trend: [76, 77, 79, 80, 81, 82, 82, 83, 83, 84],
+        baselineScore: 76.5
+      },
+      {
+        id: 3,
+        title: 'Make it Right for the Guest',
+        group: 'Read the Room Hospitality',
+        isHospitality: true,
+        subcomponents: ['Own the problem', 'Make it a BLAST'],
+        baseScore: 83,
+        comp: 88,
+        qual: 20.0,
+        qualMax: 25,
+        impact: 85,
+        trend: [78, 79, 81, 82, 83, 83, 84, 84, 85, 85],
+        baselineScore: 78.5
+      },
+      { id: 4, title: 'Clean & Reliable Stores', group: 'RaceTrac Ready', isHospitality: false, baseScore: 85, comp: 91, qual: 7.4, qualMax: 9, impact: 88, trend: [81, 82, 83, 84, 85, 86, 86, 87, 87, 88], baselineScore: 81.5 },
+      { id: 5, title: 'Stocked & Ready to Shop', group: 'RaceTrac Ready', isHospitality: false, baseScore: 79, comp: 84, qual: 6.8, qualMax: 9, impact: 82, trend: [74, 75, 77, 78, 79, 80, 80, 81, 81, 82], baselineScore: 74.5 },
+      { id: 6, title: 'Fresh For You Food', group: 'RaceTrac Ready', isHospitality: false, baseScore: 82, comp: 89, qual: 7.1, qualMax: 9, impact: 85, trend: [76, 77, 79, 80, 81, 82, 83, 83, 84, 85], baselineScore: 76.5 }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CALCULATION ENGINE
+    // =========================================================================
+    const DEMO_USER_STORE_ID = '0563'; // B. Kim
+    const DEMO_ALLOWED_STORE_IDS = ['0563', '0491']; // B. Kim & E. Ortiz GM pair
+
+    const state = {
+      selectedStoreId: DEMO_USER_STORE_ID,
+      selectedWeek: 10, // 1..10 (1=Base 1, 2=Base 2, 3..10=Weeks 1..8)
+      leaderboardSort: 'overall', // 'overall' | 'improved' | 'pair'
+      activePage: 'overview', // 'overview' | 'drillthrough'
+      drillthroughPillarId: 6,
+      dailyLogTab: 'completion', // 'completion' | 'quality'
+      contextMenuPillarId: null,
+      showArchNotes: false
+    };
+
+    function computeStoreData() {
+      const weekObj = WEEKS.find(w => w.week === state.selectedWeek) || WEEKS[9];
+      const activeIdx = state.selectedWeek - 1;
+
+      const enrichedStores = STORES.map(s => {
+        const baseAvg = Number(((s.weeklyScores[0] + s.weeklyScores[1]) / 2).toFixed(1));
+        const scoredSlice = s.weeklyScores.slice(2, Math.max(3, activeIdx + 1));
+        const scoredAvg = scoredSlice.length
+          ? Number((scoredSlice.reduce((a, b) => a + b, 0) / scoredSlice.length).toFixed(1))
+          : baseAvg;
+
+        const activeScore = weekObj.isBaseline ? s.weeklyScores[activeIdx] : scoredAvg;
+        const impDelta = Number((activeScore - s.baseline).toFixed(1));
+
+        return {
+          ...s,
+          baseAvg,
+          scoredAvg,
+          activeScore,
+          impDelta,
+          officialRank: 1,
+          improvedRank: 1
+        };
+      });
+
+      const byOfficial = [...enrichedStores].sort((a, b) => b.activeScore - a.activeScore);
+      byOfficial.forEach((st, idx) => {
+        st.officialRank = idx + 1;
+      });
+
+      const byImproved = [...enrichedStores].sort((a, b) => b.impDelta - a.impDelta);
+      byImproved.forEach((st, idx) => {
+        st.improvedRank = idx + 1;
+      });
+
+      // Build 10 GM Pairs from consecutive store pairs in STORES
+      const gmPairs = [];
+      for (let i = 0; i < enrichedStores.length; i += 2) {
+        const s1 = enrichedStores[i];
+        const s2 = enrichedStores[i + 1];
+        const combinedImp = Number((s1.impDelta + s2.impDelta).toFixed(1));
+        const avgScore = Number(((s1.activeScore + s2.activeScore) / 2).toFixed(1));
+        gmPairs.push({
+          pairId: `${s1.id}-${s2.id}`,
+          label: `#${s1.id} & #${s2.id}`,
+          gms: `${s1.gm} / ${s2.gm}`,
+          district: s1.district,
+          storeA: s1,
+          storeB: s2,
+          avgScore,
+          combinedImp
+        });
+      }
+      gmPairs.sort((a, b) => b.combinedImp - a.combinedImp);
+      gmPairs.forEach((p, idx) => {
+        p.pairRank = idx + 1;
+      });
+
+      const activeStore = enrichedStores.find(s => s.id === state.selectedStoreId) || enrichedStores[4];
+      const deltaFromDefaultStore = Number((activeStore.activeScore - 82.0).toFixed(1));
+      const weekStep = Math.round((activeIdx - 2) * 0.6);
+
+      const pillars = BASE_PILLARS.map(p => {
+        const score = Math.max(55, Math.min(99, Math.round(p.baseScore + deltaFromDefaultStore * 0.75 + weekStep)));
+        const comp = Math.max(60, Math.min(100, Math.round(p.comp + deltaFromDefaultStore * 0.6 + Math.round(weekStep * 0.5))));
+        const rawQual = p.qual + deltaFromDefaultStore * (p.isHospitality ? 0.14 : 0.05) + weekStep * (p.isHospitality ? 0.12 : 0.04);
+        const qual = Number(Math.max(1, Math.min(p.qualMax, rawQual)).toFixed(1));
+        const impact = Math.max(60, Math.min(99, Math.round(p.impact + deltaFromDefaultStore * 0.7 + Math.round(weekStep * 0.4))));
+
+        return {
+          ...p,
+          score,
+          comp,
+          qual,
+          impact
+        };
+      });
+
+      const compPct = Math.round(pillars.reduce((acc, p) => acc + p.comp, 0) / pillars.length);
+      const hospPillars = pillars.filter(p => p.isHospitality);
+      const readyPillars = pillars.filter(p => !p.isHospitality);
+
+      const avgHospQual = hospPillars.reduce((acc, p) => acc + p.qual, 0) / hospPillars.length;
+      const avgReadyQual = readyPillars.reduce((acc, p) => acc + p.qual, 0) / readyPillars.length;
+      const hospQualMax = hospPillars.reduce((acc, p) => acc + p.qualMax, 0) / hospPillars.length;
+      const readyQualMax = readyPillars.reduce((acc, p) => acc + p.qualMax, 0) / readyPillars.length;
+      const hospQualPct = Math.round((avgHospQual / hospQualMax) * 100);
+      const readyQualPct = Math.round((avgReadyQual / readyQualMax) * 100);
+      const combinedQualOutOf34 = Number(Math.min(34, Math.max(0, avgHospQual + avgReadyQual)).toFixed(1));
+      const combinedQualPct = Math.round((combinedQualOutOf34 / 34) * 100);
+
+      const hospImpact1to5 = Number((3.6 + (compPct - 85) * 0.03 + deltaFromDefaultStore * 0.02).toFixed(1));
+      const readyImpact1to3 = Number((2.2 + (compPct - 85) * 0.018 + deltaFromDefaultStore * 0.012).toFixed(1));
+      const hospNormPct = Math.max(0, Math.min(100, (hospImpact1to5 / 5) * 100));
+      const readyNormPct = Math.max(0, Math.min(100, (readyImpact1to3 / 3) * 100));
+      const overallImpactPct = Math.round(0.5 * hospNormPct + 0.5 * readyNormPct);
+
+      return {
+        weekObj,
+        activeStore,
+        stores: enrichedStores,
+        byOfficial,
+        byImproved,
+        gmPairs,
+        pillars,
+        compPct,
+        combinedQualOutOf34,
+        combinedQualPct,
+        hospQualPct,
+        readyQualPct,
+        hospImpact1to5,
+        readyImpact1to3,
+        overallImpactPct
+      };
+    }
+
+    // =========================================================================
+    // 3. MASTER RENDER DISPATCHER
+    // =========================================================================
+    function renderAll() {
+      const data = computeStoreData();
+      updateHeaderSlicers(data);
+      updateModeAlertBanner(data);
+
+      if (state.activePage === 'overview') {
+        renderOverview(data);
+      } else {
+        renderDrillthrough(data);
+      }
+    }
+
+    function updateHeaderSlicers(data) {
+      const storeLabel = `Store #${data.activeStore.id} - ${data.activeStore.gm}`;
+      document.getElementById('storeSlicerLabel').textContent = storeLabel;
+      document.getElementById('weekSlicerLabel').textContent = data.weekObj.label;
+    }
+
+    function updateModeAlertBanner(data) {
+      const banner = document.getElementById('modeAlertBanner');
+      const badge = document.getElementById('modeAlertBadge');
+      const text = document.getElementById('modeAlertText');
+      const btn = document.getElementById('modeAlertActionBtn');
+
+      if (data.weekObj.isBaseline) {
+        banner.classList.remove('hidden');
+        badge.textContent = 'BASELINE PERIOD';
+        badge.className = 'bg-[#D97706] text-white font-bold px-1.5 py-[1px] rounded-[2px] text-[9.5px] uppercase tracking-wider';
+        text.textContent = `Viewing ${data.weekObj.label} — Baseline 1 & Baseline 2 establish benchmarks; official cumulative scoring begins in Week 1.`;
+        btn.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. PAGE 1: EXECUTIVE OVERVIEW RENDERING
+    // =========================================================================
+    function renderOverview(data) {
+      const s = data.activeStore;
+
+      // 1. Hero Blue Card (Cumulative Composite Score + Rank | Score Improvement + Rank)
+      document.getElementById('heroScoreLabel').textContent = data.weekObj.isBaseline
+        ? `${data.weekObj.shortLabel} Benchmark Score`
+        : 'Cumulative Composite Score';
+      document.getElementById('heroScoreVal').textContent = `${Math.round(s.activeScore)}%`;
+      document.getElementById('heroScoreDelta').textContent = data.weekObj.isBaseline
+        ? `benchmark reading (${data.weekObj.dateRange})`
+        : 'cumulative score during competition period';
+
+      document.getElementById('heroRankVal').textContent = `#${s.officialRank}`;
+
+      const impEl = document.getElementById('heroImpDeltaVal');
+      if (data.weekObj.isBaseline) {
+        impEl.textContent = '0.0';
+        document.getElementById('heroImpRankVal').textContent = '—';
+        document.getElementById('heroImpRankTotal').textContent = '';
+      } else {
+        impEl.textContent = `${s.impDelta >= 0 ? '+' : ''}${s.impDelta.toFixed(1)}`;
+        document.getElementById('heroImpRankVal').textContent = `#${s.improvedRank}`;
+        document.getElementById('heroImpRankTotal').textContent = '/ 20';
+      }
+      document.getElementById('heroBaselineRef').textContent = `vs. ${s.baseline.toFixed(1)} baseline score`;
+
+      // 2. Cumulative Score Components (3 Cards: PILLAR COMPLETION, PILLAR QUALITY, GUEST IMPACT)
+      document.getElementById('kpiCompVal').textContent = `${data.compPct}%`;
+      document.getElementById('kpiCompBar').style.width = `${data.compPct}%`;
+
+      document.getElementById('kpiHospQualVal').textContent = `${data.hospQualPct}%`;
+      document.getElementById('kpiHospQualBar').style.width = `${data.hospQualPct}%`;
+
+      document.getElementById('kpiReadyQualVal').textContent = `${data.readyQualPct}%`;
+      document.getElementById('kpiReadyQualBar').style.width = `${data.readyQualPct}%`;
+
+      document.getElementById('kpiImpVal').textContent = `${data.overallImpactPct}%`;
+      document.getElementById('kpiImpBar').style.width = `${data.overallImpactPct}%`;
+
+      // 3. Six Pillar Sub-Component Cards (Read the Room Hospitality & RaceTrac Ready)
+      const hospPillars = data.pillars.filter(p => p.isHospitality);
+      const readyPillars = data.pillars.filter(p => !p.isHospitality);
+
+      document.getElementById('pillarGridTop').innerHTML = hospPillars
+        .map(p => createPillarCardHTML(p, data.weekObj, false))
+        .join('');
+
+      document.getElementById('pillarGridBottom').innerHTML = readyPillars
+        .map(p => createPillarCardHTML(p, data.weekObj, false))
+        .join('');
+
+      // Re-apply Architecture Notes badge visibility on dynamically rendered pillar cards
+      document.querySelectorAll('.arch-badge').forEach(el => {
+        el.classList.toggle('hidden', !state.showArchNotes);
+      });
+
+      // 4. Right-Hand Leaderboard Matrix (Official Rank / Most Improved / GM-Pair Improvement)
+      renderLeaderboardMatrix(data);
+    }
+
+    function createPillarCardHTML(pillar, weekObj, isCompactDrilldown) {
+      const isSelected = isCompactDrilldown && state.drillthroughPillarId === pillar.id;
+      const selectedClass = isSelected ? '!border-[#001E62] ring-1 ring-[#001E62] bg-[#F8FAFC]' : '';
+      const clickHandler = isCompactDrilldown
+        ? `changeDrillthroughPillar(${pillar.id})`
+        : `openPillarDrillthrough(${pillar.id})`;
+      const qualPct = Math.round((pillar.qual / pillar.qualMax) * 100);
+
+      return `
+        <div onclick="${clickHandler}" oncontextmenu="openPillarContextMenu(event, ${pillar.id})"
+             class="pbi-visual pillar-action-card ${selectedClass} px-3 py-2 h-full flex flex-col justify-between cursor-pointer relative">
+          <div class="arch-badge hidden">Pillar Card &rarr; Drilldown</div>
+          <div class="pbi-visual-header">
+            <span class="text-[9px] font-semibold text-[#605E5C]">Pillar ${pillar.id}</span>
+            <button onclick="event.stopPropagation(); openPillarDrillthrough(${pillar.id});" class="text-[#001E62] hover:underline text-[9px] font-bold cursor-pointer">Drilldown &rarr;</button>
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[12.5px] font-bold text-[#252423] leading-tight truncate">${pillar.title}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 my-auto pt-1">
+            ${pillar.isHospitality ? `
+              <div class="flex flex-col pr-2 border-r border-[#E1DFDD]">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#605E5C] leading-tight">Quality</span>
+                <span class="din-num font-bold text-[24px] leading-tight text-[#001E62]">${qualPct}%</span>
+              </div>
+              <div class="flex flex-col items-end pl-1">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#8A8886] leading-tight">Completion</span>
+                <span class="din-num font-bold text-[18px] leading-tight text-[#8A8886] mt-1">N/A</span>
+                <span class="text-[8.5px] text-[#8A8886] leading-tight">No tasks</span>
+              </div>
+            ` : `
+              <div class="flex flex-col pr-2 border-r border-[#E1DFDD]">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#605E5C] leading-tight">Quality</span>
+                <span class="din-num font-bold text-[24px] leading-tight text-[#001E62]">${qualPct}%</span>
+              </div>
+              <div class="flex flex-col items-end pl-1">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-[#605E5C] leading-tight">Completion</span>
+                <span class="din-num font-bold text-[24px] leading-tight text-[#001E62]">${pillar.comp}%</span>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboardMatrix(data) {
+      const sortMode = state.leaderboardSort;
+
+      document.getElementById('lbSortOverallBtn').className = sortMode === 'overall'
+        ? 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] bg-[#001E62] text-white cursor-pointer transition whitespace-nowrap'
+        : 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] text-[#605E5C] hover:text-[#252423] cursor-pointer transition whitespace-nowrap';
+
+      document.getElementById('lbSortImprovedBtn').className = sortMode === 'improved'
+        ? 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] bg-[#001E62] text-white cursor-pointer transition whitespace-nowrap'
+        : 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] text-[#605E5C] hover:text-[#252423] cursor-pointer transition whitespace-nowrap';
+
+      document.getElementById('lbSortPairBtn').className = sortMode === 'pair'
+        ? 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] bg-[#001E62] text-white cursor-pointer transition whitespace-nowrap'
+        : 'flex-1 px-1.5 py-0.5 text-[9.5px] font-bold rounded-[2px] text-[#605E5C] hover:text-[#252423] cursor-pointer transition whitespace-nowrap';
+
+      const bodyEl = document.getElementById('leaderboardMatrixBody');
+
+      if (sortMode === 'pair') {
+        document.getElementById('lbSubtitle').textContent = 'GM-Pair Improvement · 10 pairs';
+        document.getElementById('lbCol2Header').textContent = 'GM Pair';
+        document.getElementById('lbCol3Header').textContent = 'Avg';
+        document.getElementById('lbCol4Header').textContent = 'Pair +';
+
+        bodyEl.innerHTML = data.gmPairs.map(pair => {
+          const involvesSelected = pair.storeA.id === state.selectedStoreId || pair.storeB.id === state.selectedStoreId;
+          const involvesMyPair = pair.storeA.id === DEMO_USER_STORE_ID || pair.storeB.id === DEMO_USER_STORE_ID;
+          const rowBg = involvesSelected ? 'bg-[#EFF6FF] font-semibold' : '';
+          const impColor = pair.combinedImp >= 0 ? 'text-[#0284C7] font-bold' : 'text-[#D9272E] font-bold';
+
+          return `
+            <div class="grid grid-cols-12 items-center py-1.5 px-1 text-[11.5px] ${rowBg}">
+              <div class="col-span-1 din-num font-bold text-[#605E5C]">${pair.pairRank}</div>
+              <div class="col-span-4 truncate pr-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="text-[#252423] font-semibold truncate">${pair.label}</span>
+                  ${involvesSelected ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">you</span>` : ''}
+                  ${involvesMyPair ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">pair</span>` : ''}
+                </div>
+                <span class="block text-[10px] text-[#605E5C] truncate">${pair.gms}</span>
+              </div>
+              <div class="col-span-4 text-right din-num text-[#252423]">${pair.avgScore.toFixed(1)}</div>
+              <div class="col-span-3 text-right din-num ${impColor}">${pair.combinedImp >= 0 ? '+' : ''}${pair.combinedImp.toFixed(1)}</div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const rows = sortMode === 'improved' ? data.byImproved : data.byOfficial;
+      document.getElementById('lbSubtitle').textContent = sortMode === 'improved'
+        ? 'Most Improved vs. Base · 20 stores'
+        : 'Official Cumulative · 20 stores';
+      document.getElementById('lbCol2Header').textContent = 'Store';
+      document.getElementById('lbCol3Header').textContent = 'Cumul.';
+      document.getElementById('lbCol4Header').textContent = 'vs Base';
+
+      bodyEl.innerHTML = rows.map((st, idx) => {
+        const displayRank = sortMode === 'improved' ? st.improvedRank : st.officialRank;
+        const isSelected = st.id === state.selectedStoreId;
+        const isMyPairPartner = DEMO_ALLOWED_STORE_IDS.includes(st.id) && st.id !== DEMO_USER_STORE_ID;
+        const rowBg = isSelected ? 'bg-[#EFF6FF] font-semibold' : '';
+        const deltaColor = st.impDelta >= 0 ? 'text-[#0284C7]' : 'text-[#D9272E]';
+
+        return `
+          <div class="grid grid-cols-12 items-center py-1 px-1 text-[11.5px] ${rowBg}">
+            <div class="col-span-1 din-num font-bold text-[#605E5C]">${displayRank || idx + 1}</div>
+            <div class="col-span-4 truncate pr-1 flex items-center gap-1">
+              <span class="text-[#252423] truncate">#${st.id}</span>
+              <span class="text-[10.5px] text-[#605E5C] truncate">${st.gm.split(' ')[1]}</span>
+              ${isSelected ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">you</span>` : ''}
+              ${isMyPairPartner ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">pair</span>` : ''}
+            </div>
+            <div class="col-span-4 text-right din-num text-[#001E62] font-semibold">${st.activeScore.toFixed(1)}</div>
+            <div class="col-span-3 text-right din-num ${deltaColor} font-semibold">${st.impDelta >= 0 ? '+' : ''}${st.impDelta.toFixed(1)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. PAGE 2: PILLAR DRILLDOWN RENDERING
+    // =========================================================================
+    function buildCompetitionDays(maxWeekNum) {
+      // Generates all 70 competition days starting Tuesday, Jan 12 through Sunday, Mar 22
+      const weekdays = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
+      const monthDays = [
+        { month: 'Jan', days: 31 },
+        { month: 'Feb', days: 28 },
+        { month: 'Mar', days: 31 }
+      ];
+      let mIdx = 0; // Jan
+      let dayNum = 12;
+      const days = [];
+
+      for (let w = 0; w < maxWeekNum; w++) {
+        const wkObj = WEEKS[w];
+        for (let d = 0; d < 7; d++) {
+          const mInfo = monthDays[mIdx];
+          const weekdayStr = weekdays[d];
+          const dayIndex = w * 7 + d;
+          const dateStr = `${weekdayStr}, ${mInfo.month} ${dayNum}`;
+          days.push({
+            dayIndex,
+            weekdayStr,
+            monthStr: mInfo.month,
+            dayNum,
+            dateStr,
+            weekLabel: wkObj.shortLabel,
+            weekFullLabel: wkObj.label,
+            weekIndex: w,
+            dayInWeek: d,
+            isBaseline: wkObj.isBaseline
+          });
+          dayNum += 1;
+          if (dayNum > mInfo.days) {
+            dayNum = 1;
+            mIdx = Math.min(monthDays.length - 1, mIdx + 1);
+          }
+        }
+      }
+      return days;
+    }
+
+    function renderDailyScoreLog(data) {
+      const days = [...buildCompetitionDays(state.selectedWeek)].reverse();
+      const headEl = document.getElementById('dailyScoreLogHead');
+      const bodyEl = document.getElementById('dailyScoreLogBody');
+      const subEl = document.getElementById('dailyLogSubtitle');
+      if (!headEl || !bodyEl) return;
+
+      const totalRows = days.length * 3;
+      if (subEl) {
+        subEl.textContent = `Daily shift performance for Store #${data.activeStore.id} (${totalRows} shift entries across ${days.length} days)`;
+      }
+
+      headEl.innerHTML = `
+        <tr class="bg-[#001E62] text-white text-[9.5px] uppercase tracking-wider">
+          <th colspan="3" class="py-1 px-2.5 border-b border-r border-white/15 text-left">Shift &amp; MOD</th>
+          <th colspan="2" class="py-1 px-2.5 border-b border-r border-white/15 text-center bg-[#002B8C]">Quality</th>
+          <th class="py-1 px-2.5 border-b border-r border-white/15 text-center bg-[#00174D]">Completion</th>
+          <th class="py-1 px-2.5 border-b border-white/15 text-center">Guest Impact</th>
+        </tr>
+        <tr>
+          <th class="py-2 px-2.5 border-b border-[#D2D0CE] whitespace-nowrap">Date</th>
+          <th class="py-2 px-2.5 border-b border-[#D2D0CE] whitespace-nowrap">Shift</th>
+          <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] whitespace-nowrap">MOD</th>
+          <th class="py-2 px-2.5 border-b border-[#D2D0CE] text-right whitespace-nowrap bg-[#F0F4FF] text-[#001E62]">Hospitality Quality Score</th>
+          <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap bg-[#F0F4FF] text-[#001E62]">RaceTrac Ready Quality Score</th>
+          <th class="py-2 px-2.5 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap bg-[#F4F6F9] text-[#001E62]">RaceTrac Ready Completion Score</th>
+          <th class="py-2 px-2.5 border-b border-[#D2D0CE] text-right whitespace-nowrap">Guest Impact Score</th>
+        </tr>
+      `;
+
+      const shifts = [
+        {
+          label: '1st',
+          badgeClass: 'bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD]'
+        },
+        {
+          label: '2nd',
+          badgeClass: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D]'
+        },
+        {
+          label: '3rd',
+          badgeClass: 'bg-[#EDE9FE] text-[#5B21B6] border border-[#C4B5FD]'
+        }
+      ];
+      const modRoster = [
+        'J. Rivera',
+        'M. Patel',
+        'D. Brooks',
+        'T. Vance',
+        'R. Alvarez',
+        'S. Jenkins',
+        'E. Ortiz',
+        'N. Foster'
+      ];
+      const storeSeed = Number(data.activeStore.id) || 418;
+
+      bodyEl.innerHTML = days.map((day, dayPos) => {
+        const formattedDate = `${day.weekdayStr} ${day.monthStr} ${day.dayNum}`;
+        const dayGroupBg = dayPos % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
+
+        return shifts.map((sh, sIdx) => {
+          const shiftSeed = day.dayIndex * 3 + sIdx;
+          const modName = modRoster[(shiftSeed + storeSeed) % modRoster.length];
+          const shiftDelta = sIdx === 0 ? 1.8 : sIdx === 1 ? 0.0 : -1.8;
+
+          const hospWave = Math.sin((shiftSeed + 1) * 0.85 + (storeSeed % 11) * 0.2) * 3.0;
+          const hospQualScore = Math.max(50, Math.min(100, Math.round(data.hospQualPct + hospWave + shiftDelta)));
+
+          const readyQualWave = Math.cos((shiftSeed + 2) * 0.75 + (storeSeed % 7) * 0.25) * 3.0;
+          const readyQualScore = Math.max(50, Math.min(100, Math.round(data.readyQualPct + readyQualWave + shiftDelta * 0.8)));
+
+          const readyCompWave = Math.sin((shiftSeed + 3) * 0.65 + (storeSeed % 13) * 0.15) * 3.0;
+          const readyCompScore = Math.max(50, Math.min(100, Math.round(data.compPct + readyCompWave + shiftDelta * 0.7)));
+
+          const impactWave = Math.cos((shiftSeed + 1) * 0.9 + (storeSeed % 9) * 0.2) * 3.0;
+          const guestImpactScore = Math.max(50, Math.min(100, Math.round(data.overallImpactPct + impactWave + shiftDelta * 0.6)));
+
+          const isFirstShiftOfDay = sIdx === 0;
+          const isLastShiftOfDay = sIdx === shifts.length - 1;
+          const dayDividerClass = isLastShiftOfDay ? 'border-b-2 border-b-[#CBD5E1]' : 'border-b border-b-[#F1F5F9]';
+
+          return `
+            <tr class="${dayGroupBg} ${dayDividerClass} hover:bg-[#EFF6FF]/60 transition-colors">
+              <td class="py-1.5 px-2.5 text-[12px] whitespace-nowrap ${isFirstShiftOfDay ? 'font-bold text-[#001E62]' : 'font-medium text-[#94A3B8]'}">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${isFirstShiftOfDay ? 'bg-[#001E62]' : 'bg-[#CBD5E1]'}"></span>
+                  <span>${isFirstShiftOfDay ? formattedDate : '↳ same day'}</span>
+                </span>
+              </td>
+              <td class="py-1.5 px-2.5 text-[12px] whitespace-nowrap">
+                <span class="inline-block px-2 py-[1px] rounded-full text-[10px] font-bold leading-tight ${sh.badgeClass}">${sh.label}</span>
+              </td>
+              <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-[#323130] text-[12px] whitespace-nowrap">${modName}</td>
+              <td class="py-1.5 px-2.5 text-right din-num text-[#001E62] font-semibold text-[12px] whitespace-nowrap bg-[#F0F4FF]/55">${hospQualScore}%</td>
+              <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[#001E62] font-semibold text-[12px] whitespace-nowrap bg-[#F0F4FF]/55">${readyQualScore}%</td>
+              <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[#252423] font-semibold text-[12px] whitespace-nowrap bg-[#F4F6F9]/60">${readyCompScore}%</td>
+              <td class="py-1.5 px-2.5 text-right din-num text-[#001E62] font-bold text-[12px] whitespace-nowrap">${guestImpactScore}%</td>
+            </tr>
+          `;
+        }).join('');
+      }).join('');
+    }
+
+    function renderBusinessImpactTable(data) {
+      const bodyEl = document.getElementById('businessImpactBody');
+      const subEl = document.getElementById('businessImpactSubtitle');
+      if (!bodyEl) return;
+
+      if (subEl) {
+        subEl.textContent = `Weekly revenue, basket size, and visit frequency for Store #${data.activeStore.id} through ${data.weekObj.shortLabel}`;
+      }
+
+      const storeSeed = Number(data.activeStore.id) || 563;
+      const storeRevenueScale = 0.94 + ((storeSeed % 9) * 0.015);
+      const storeBasketScale = 0.96 + ((storeSeed % 7) * 0.012);
+      const storeFreqScale = 0.95 + ((storeSeed % 5) * 0.015);
+
+      // Include only weeks up to the selected Through week, ordered with the most recent week at the top
+      const rows = [...WEEKS]
+        .filter(wk => wk.week <= state.selectedWeek)
+        .map((wk, idx) => {
+          const compositeScore = Number((data.activeStore.weeklyScores[idx] ?? data.activeStore.activeScore).toFixed(1));
+          const compositePct = Math.round(compositeScore);
+          const scoreLift = compositeScore - 75.0;
+
+          const revenue = Math.round((98500 + scoreLift * 1450 + Math.sin((idx + 1) * 0.9) * 1100) * storeRevenueScale);
+          const basketSize = Number((11.4 + scoreLift * 0.14 + Math.cos((idx + 1) * 0.8) * 0.18).toFixed(2));
+          const rawFrequency = (1950 + scoreLift * 85 + Math.sin((idx + 1) * 1.1) * 140) * storeFreqScale;
+          const frequency = Math.max(1400, Math.min(3000, Math.round(rawFrequency)));
+
+          return {
+            ...wk,
+            compositeScore,
+            compositePct,
+            revenue,
+            basketSize,
+            frequency,
+            isSelectedWeek: wk.week === state.selectedWeek
+          };
+        })
+        .reverse();
+
+      bodyEl.innerHTML = rows.map((row, rIdx) => {
+        const weekBadge = row.isBaseline
+          ? `<span class="ml-1.5 inline-block px-1.5 py-[1px] rounded-[2px] text-[9px] font-bold bg-[#FEF3C7] text-[#92400E] uppercase">Baseline</span>`
+          : `<span class="ml-1.5 inline-block px-1.5 py-[1px] rounded-[2px] text-[9px] font-bold bg-[#DBEAFE] text-[#1E40AF] uppercase">Scored</span>`;
+
+        const activeHighlight = row.isSelectedWeek ? 'bg-[#EFF6FF]' : (rIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]');
+        const formattedRevenue = `$${row.revenue.toLocaleString('en-US')}`;
+        const formattedBasket = `$${row.basketSize.toFixed(2)}`;
+        const formattedFreq = `${row.frequency.toLocaleString('en-US')} visitors`;
+
+        return `
+          <tr class="${activeHighlight} hover:bg-[#EFF6FF]/70 transition-colors">
+            <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-[12px] font-semibold text-[#001E62] whitespace-nowrap">
+              <span>${row.label}</span>
+              ${weekBadge}
+            </td>
+            <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[12px] font-bold text-[#001E62] whitespace-nowrap bg-[#F0F4FF]/50">
+              ${row.compositePct}%
+            </td>
+            <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[12px] font-semibold text-[#252423] whitespace-nowrap">
+              ${formattedRevenue}
+            </td>
+            <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[12px] font-semibold text-[#252423] whitespace-nowrap">
+              ${formattedBasket}
+            </td>
+            <td class="py-1.5 px-2.5 text-right din-num text-[12px] font-semibold text-[#001E62] whitespace-nowrap">
+              ${formattedFreq}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDrillthrough(data) {
+      const store = data.activeStore;
+      const weekObj = data.weekObj;
+
+      // Top Header Store Name + White Score Summary Card
+      const dtStoreNameEl = document.getElementById('dtStoreName');
+      if (dtStoreNameEl) {
+        dtStoreNameEl.textContent = `Store #${store.id}`;
+      }
+
+      const dtHeroScoreEl = document.getElementById('dtHeroScoreVal');
+      if (dtHeroScoreEl) {
+        dtHeroScoreEl.textContent = `${Math.round(store.activeScore)}%`;
+      }
+
+      const dtHeroRankEl = document.getElementById('dtHeroRankVal');
+      if (dtHeroRankEl) {
+        dtHeroRankEl.textContent = `#${store.officialRank}`;
+      }
+
+      const dtHeroImpEl = document.getElementById('dtHeroImpDeltaVal');
+      const dtHeroImpRankEl = document.getElementById('dtHeroImpRankVal');
+      const dtHeroImpRankTotalEl = document.getElementById('dtHeroImpRankTotal');
+      if (weekObj.isBaseline) {
+        if (dtHeroImpEl) dtHeroImpEl.textContent = '0.0';
+        if (dtHeroImpRankEl) dtHeroImpRankEl.textContent = '—';
+        if (dtHeroImpRankTotalEl) dtHeroImpRankTotalEl.textContent = '';
+      } else {
+        if (dtHeroImpEl) dtHeroImpEl.textContent = `${store.impDelta >= 0 ? '+' : ''}${store.impDelta.toFixed(1)}`;
+        if (dtHeroImpRankEl) dtHeroImpRankEl.textContent = `#${store.improvedRank}`;
+        if (dtHeroImpRankTotalEl) dtHeroImpRankTotalEl.textContent = '/ 20';
+      }
+
+      const dtHeroBaseRefEl = document.getElementById('dtHeroBaselineRef');
+      if (dtHeroBaseRefEl) {
+        dtHeroBaseRefEl.textContent = `vs. ${store.baseline.toFixed(1)} baseline score`;
+      }
+
+      // Render 6 compact Pillar Selector Cards (Hospitality top, RaceTrac Ready bottom)
+      const hospPillars = data.pillars.filter(p => p.isHospitality);
+      const readyPillars = data.pillars.filter(p => !p.isHospitality);
+      const dtTopGrid = document.getElementById('dtPillarGridTop');
+      const dtBottomGrid = document.getElementById('dtPillarGridBottom');
+
+      if (dtTopGrid) {
+        dtTopGrid.innerHTML = hospPillars.map(p => createCompactDrillPillarCard(p)).join('');
+      }
+      if (dtBottomGrid) {
+        dtBottomGrid.innerHTML = readyPillars.map(p => createCompactDrillPillarCard(p)).join('');
+      }
+
+      const p = data.pillars.find(item => item.id === state.drillthroughPillarId) || data.pillars[5];
+      state.drillthroughPillarId = p.id;
+
+      // Right Side: Selected Pillar Weekly Performance Title & Charts (No Score Chart)
+      const chartTitleEl = document.getElementById('dtChartTitle');
+      if (chartTitleEl) {
+        chartTitleEl.textContent = `${p.title} Weekly Performance`;
+      }
+
+      const legendEl = document.getElementById('dtChartLegend');
+      const chartsGridEl = document.getElementById('dtWeeklyChartsGrid');
+
+      if (p.isHospitality) {
+        const subNames = p.subcomponents || [];
+        const hasSecondSub = subNames.length > 1;
+        const firstSub = subNames[0] || 'Subcomponent 1';
+        const secondSub = subNames[1] || '';
+
+        if (legendEl) {
+          legendEl.innerHTML = `
+            <span class="flex items-center gap-1"><span class="inline-block w-3 border-t border-dashed border-[#00A8E8]"></span>Baseline Ref</span>
+          `;
+        }
+        if (chartsGridEl) {
+          const thirdChartHTML = hasSecondSub
+            ? `
+              <div class="border border-dashed border-[#93B4F5] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col min-h-0 bg-[#F4F7FC]">
+                <div class="flex items-center justify-between gap-1 shrink-0">
+                  <span class="text-[8px] font-bold uppercase tracking-wider text-[#0284C7] bg-[#E0F2FE] px-1 py-[1px] rounded-[2px] leading-none">Subcomponent</span>
+                </div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#001E62] text-center leading-tight shrink-0 truncate mt-0.5">${secondSub}</div>
+                <div id="dtSubcomp2SvgContainer" class="flex-1 w-full min-h-0"></div>
+              </div>
+            `
+            : `
+              <div class="border border-[#E1DFDD] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col items-center justify-center min-h-0 bg-[#F3F2F1] opacity-75">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#8A8886] text-center leading-tight">No Additional Subcomponent</div>
+                <div class="text-[9.5px] text-[#A19F9D] mt-1">Single subcomponent pillar</div>
+              </div>
+            `;
+
+          chartsGridEl.innerHTML = `
+            <div class="border border-[#D2D0CE] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col min-h-0 bg-white">
+              <div class="flex items-center justify-between gap-1 shrink-0">
+                <span class="text-[8px] font-bold uppercase tracking-wider text-[#605E5C] bg-[#F3F2F1] px-1 py-[1px] rounded-[2px] leading-none">Overview</span>
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#001E62] text-center leading-tight shrink-0 mt-0.5">Quality</div>
+              <div id="dtQualSvgContainer" class="flex-1 w-full min-h-0"></div>
+            </div>
+            <div class="border border-dashed border-[#93B4F5] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col min-h-0 bg-[#F4F7FC]">
+              <div class="flex items-center justify-between gap-1 shrink-0">
+                <span class="text-[8px] font-bold uppercase tracking-wider text-[#0284C7] bg-[#E0F2FE] px-1 py-[1px] rounded-[2px] leading-none">Subcomponent</span>
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#001E62] text-center leading-tight shrink-0 truncate mt-0.5">${firstSub}</div>
+              <div id="dtSubcomp1SvgContainer" class="flex-1 w-full min-h-0"></div>
+            </div>
+            ${thirdChartHTML}
+          `;
+        }
+      } else {
+        if (legendEl) {
+          legendEl.innerHTML = `
+            <span class="flex items-center gap-1"><span class="inline-block w-3 border-t border-dashed border-[#00A8E8]"></span>Baseline Ref</span>
+          `;
+        }
+        if (chartsGridEl) {
+          chartsGridEl.innerHTML = `
+            <div class="border border-[#D2D0CE] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col min-h-0 bg-white">
+              <div class="flex items-center justify-between gap-1 shrink-0">
+                <span class="text-[8px] font-bold uppercase tracking-wider text-[#605E5C] bg-[#F3F2F1] px-1 py-[1px] rounded-[2px] leading-none">Overview</span>
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#001E62] text-center leading-tight shrink-0 mt-0.5">Completion</div>
+              <div id="dtCompSvgContainer" class="flex-1 w-full min-h-0"></div>
+            </div>
+            <div class="border border-[#D2D0CE] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col min-h-0 bg-white">
+              <div class="flex items-center justify-between gap-1 shrink-0">
+                <span class="text-[8px] font-bold uppercase tracking-wider text-[#605E5C] bg-[#F3F2F1] px-1 py-[1px] rounded-[2px] leading-none">Overview</span>
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#001E62] text-center leading-tight shrink-0 mt-0.5">Quality</div>
+              <div id="dtQualSvgContainer" class="flex-1 w-full min-h-0"></div>
+            </div>
+            <div class="border border-[#E1DFDD] rounded-[2px] px-2 pt-1 pb-0.5 flex flex-col items-center justify-center min-h-0 bg-[#F3F2F1] opacity-75">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#8A8886] text-center leading-tight">Subcomponent View</div>
+              <div class="text-[9.5px] text-[#A19F9D] mt-1">Not applicable</div>
+            </div>
+          `;
+        }
+      }
+
+      renderTrendChartsSVG(p, data);
+      renderDailyScoreLog(data);
+      renderBusinessImpactTable(data);
+    }
+
+    function createCompactDrillPillarCard(pillar) {
+      const isSelected = state.drillthroughPillarId === pillar.id;
+      const borderClass = isSelected
+        ? 'border-[#001E62] bg-[#EFF6FF] ring-1 ring-[#001E62]'
+        : 'border-[#E1DFDD] bg-white hover:border-[#001E62]';
+      const titleClass = isSelected ? 'text-[#001E62] font-bold' : 'text-[#252423] font-semibold';
+
+      return `
+        <button onclick="changeDrillthroughPillar(${pillar.id})"
+                title="${pillar.title}"
+                class="min-h-[76px] h-full px-1.5 py-1.5 rounded-[3px] border ${borderClass} flex flex-col items-center justify-center text-center cursor-pointer transition">
+          <span class="text-[10px] leading-[1.2] break-words w-full ${titleClass}">${pillar.title}</span>
+        </button>
+      `;
+    }
+
+    function buildSubcomponentChartSVG({
+      scoredWeeks,
+      subcomponents,
+      pillar,
+      storeOffset,
+      weeklyScores,
+      weeklyComps,
+      weeklyQuals
+    }) {
+      const w = 360;
+      const h = 175;
+      const padL = 34;
+      const padR = 12;
+      const padT = 13;
+      const padB = 20;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const minY = 50;
+      const maxY = 100;
+      const yTicks = [50, 75, 100];
+      const blueDotColor = '#001E62';
+
+      const xForScoredIdx = sIdx => padL + (sIdx / Math.max(1, scoredWeeks.length - 1)) * plotW;
+      const yForVal = val => padT + plotH - ((Math.max(minY, Math.min(maxY, val)) - minY) / (maxY - minY)) * plotH;
+
+      const baseQualPctRef = Math.round(((pillar.qual / pillar.qualMax) - (pillar.baseScore - pillar.baselineScore) * 0.005) * 100);
+      const baseRefY = yForVal(Math.max(minY, Math.min(maxY, baseQualPctRef)));
+
+      const gridLines = yTicks.map(val => {
+        const y = yForVal(val).toFixed(1);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EDEBE9" stroke-width="1" />
+          <text x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end" font-size="9.5" fill="#605E5C">${val}%</text>
+        `;
+      }).join('');
+
+      const xLabels = scoredWeeks.map((wk, sIdx) => {
+        const x = xForScoredIdx(sIdx).toFixed(1);
+        const isCurrent = wk.week === state.selectedWeek;
+        return `
+          <text x="${x}" y="${h - 4}" text-anchor="middle" font-size="9.5" font-weight="${isCurrent ? '700' : '500'}" fill="${isCurrent ? '#001E62' : '#605E5C'}">${wk.axisLabel}</text>
+        `;
+      }).join('');
+
+      const subSeriesLayers = subcomponents.map((subName, subIdx) => {
+        const subOffset = (subIdx === 0 ? 2.5 : -2.5) + ((pillar.id % 3) - 1) * 1.2;
+
+        const seriesByWeekIdx = pillar.trend.map((v, wIdx) => {
+          const wave = Math.sin((wIdx + 1) * 1.15 + subIdx * 2.1 + pillar.id) * 2.2;
+          return Math.max(55, Math.min(99, Math.round(v + storeOffset + subOffset + wave)));
+        });
+
+        return scoredWeeks
+          .filter(wk => wk.week <= state.selectedWeek)
+          .map((wk, sIdx) => {
+            const fullIdx = wk.week - 1;
+            const val = seriesByWeekIdx[fullIdx];
+            const cx = xForScoredIdx(sIdx).toFixed(1);
+            const cy = yForVal(val).toFixed(1);
+            const isCurrent = wk.week === state.selectedWeek;
+            const wkScore = weeklyScores[fullIdx];
+            const wkComp = weeklyComps[fullIdx];
+            const wkQualPct = Math.round((weeklyQuals[fullIdx] / pillar.qualMax) * 100);
+
+            return `
+              <g class="cursor-pointer"
+                 onmouseenter="showWeeklyDotTooltip(event, '${wk.label.replace(/'/g, "\\'")}', ${wkScore}, ${wkComp}, '${wkQualPct}%', '${subName.replace(/'/g, "\\'")}: ${val}%')"
+                 onmousemove="moveWeeklyDotTooltip(event)"
+                 onmouseleave="hideWeeklyDotTooltip()">
+                <title>${wk.label} — ${subName}: ${val}%</title>
+                <circle cx="${cx}" cy="${cy}" r="8" fill="transparent" />
+                <circle cx="${cx}" cy="${cy}" r="${isCurrent ? 4.4 : 3.6}" fill="${blueDotColor}" stroke="#FFFFFF" stroke-width="1.2" />
+                ${subcomponents.length === 1 ? `<text x="${cx}" y="${Number(cy) - 6.5}" text-anchor="middle" font-size="9" font-weight="700" fill="${blueDotColor}">${val}%</text>` : ''}
+              </g>
+            `;
+          }).join('');
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="w-full h-full block">
+          ${gridLines}
+          <line x1="${padL}" y1="${baseRefY.toFixed(1)}" x2="${w - padR}" y2="${baseRefY.toFixed(1)}" stroke="#00A8E8" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
+          ${subSeriesLayers}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    // Renders a single-series weekly dot chart with baseline reference and hover tooltips
+    function buildSingleDotChartSVG({
+      scoredWeeks,
+      seriesByWeekIdx,
+      baselineVal,
+      minY,
+      maxY,
+      yTicks,
+      formatVal,
+      formatLabel,
+      pillar,
+      weeklyScores,
+      weeklyComps,
+      weeklyQuals,
+      seriesName,
+      dotColor
+    }) {
+      try {
+        const w = 360;
+        const h = 175;
+        const padL = 34;
+        const padR = 12;
+        const padT = 13;
+        const padB = 20;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const color = '#001E62';
+
+        const xForScoredIdx = sIdx => padL + (sIdx / Math.max(1, scoredWeeks.length - 1)) * plotW;
+        const yForVal = val => padT + plotH - ((Math.max(minY, Math.min(maxY, val)) - minY) / (maxY - minY)) * plotH;
+
+        const baseRefY = yForVal(Math.max(minY, Math.min(maxY, baselineVal)));
+
+        const gridLines = yTicks.map(val => {
+          const y = yForVal(val).toFixed(1);
+          return `
+            <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EDEBE9" stroke-width="1" />
+            <text x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end" font-size="9.5" fill="#605E5C">${formatVal(val)}</text>
+          `;
+        }).join('');
+
+        const xLabels = scoredWeeks.map((wk, sIdx) => {
+          const x = xForScoredIdx(sIdx).toFixed(1);
+          const isCurrent = wk.week === state.selectedWeek;
+          return `
+            <text x="${x}" y="${h - 4}" text-anchor="middle" font-size="9.5" font-weight="${isCurrent ? '700' : '500'}" fill="${isCurrent ? '#001E62' : '#605E5C'}">${wk.axisLabel}</text>
+          `;
+        }).join('');
+
+        const visiblePoints = scoredWeeks
+          .filter(wk => wk.week <= state.selectedWeek)
+          .map((wk, sIdx) => {
+            const fullIdx = wk.week - 1;
+            const rawVal = seriesByWeekIdx[fullIdx];
+            const cx = xForScoredIdx(sIdx).toFixed(1);
+            const cy = yForVal(rawVal).toFixed(1);
+            const isCurrent = wk.week === state.selectedWeek;
+            const wkScore = weeklyScores[fullIdx];
+            const wkComp = weeklyComps[fullIdx];
+            const wkQualPct = Math.round((weeklyQuals[fullIdx] / pillar.qualMax) * 100);
+            const detailLine = `${seriesName}: ${formatLabel(rawVal)}`;
+
+            return `
+              <g class="cursor-pointer"
+                 onmouseenter="showWeeklyDotTooltip(event, '${wk.label.replace(/'/g, "\\'")}', ${wkScore}, ${wkComp}, '${wkQualPct}%', '${detailLine.replace(/'/g, "\\'")}')"
+                 onmousemove="moveWeeklyDotTooltip(event)"
+                 onmouseleave="hideWeeklyDotTooltip()">
+                <title>${wk.label} — ${detailLine}</title>
+                <circle cx="${cx}" cy="${cy}" r="8" fill="transparent" />
+                <circle cx="${cx}" cy="${cy}" r="${isCurrent ? 4.4 : 3.6}" fill="${color}" stroke="#FFFFFF" stroke-width="1.2" />
+                <text x="${cx}" y="${Number(cy) - 6.5}" text-anchor="middle" font-size="9" font-weight="700" fill="${color}">${formatLabel(rawVal)}</text>
+              </g>
+            `;
+          }).join('');
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="w-full h-full block">
+            ${gridLines}
+            <line x1="${padL}" y1="${baseRefY.toFixed(1)}" x2="${w - padR}" y2="${baseRefY.toFixed(1)}" stroke="#00A8E8" stroke-width="1.3" stroke-dasharray="3.5 2.5" />
+            ${visiblePoints}
+            ${xLabels}
+          </svg>
+        `;
+      } catch (err) {
+        return `<div class="h-full flex items-center justify-center text-[10px] text-[#605E5C]">Unable to render chart</div>`;
+      }
+    }
+
+    function renderTrendChartsSVG(pillar, data) {
+      const storeOffset = data.activeStore.baseScore - 82.0;
+      const scoredWeeks = WEEKS.filter(wk => !wk.isBaseline);
+
+      const weeklyScores = pillar.trend.map(v => Math.max(45, Math.min(99, Math.round(v + storeOffset))));
+      const weeklyComps = pillar.trend.map((v, idx) => {
+        const deltaFromBase = (v + storeOffset) - pillar.baseScore;
+        const dayWave = Math.sin((idx + 1) * 1.1) * 1.5;
+        return Math.max(55, Math.min(100, Math.round(pillar.comp + deltaFromBase * 0.65 + dayWave)));
+      });
+      const weeklyQuals = pillar.trend.map((v, idx) => {
+        const deltaFromBase = (v + storeOffset) - pillar.baseScore;
+        const baseRatio = pillar.qual / pillar.qualMax;
+        const dayWave = Math.cos((idx + 1) * 0.95) * 0.015;
+        const ratio = Math.max(0.2, Math.min(0.99, baseRatio + deltaFromBase * 0.005 + dayWave));
+        return Number((ratio * pillar.qualMax).toFixed(1));
+      });
+
+      const baseCompRef = Math.max(55, Math.min(100, Math.round(pillar.comp - (pillar.baseScore - pillar.baselineScore) * 0.65)));
+      const baseQualRef = Number(Math.max(1, Math.min(pillar.qualMax, (pillar.qual / pillar.qualMax - (pillar.baseScore - pillar.baselineScore) * 0.005) * pillar.qualMax)).toFixed(1));
+
+      const compContainer = document.getElementById('dtCompSvgContainer');
+      if (compContainer) {
+        compContainer.innerHTML = buildSingleDotChartSVG({
+          scoredWeeks,
+          seriesByWeekIdx: weeklyComps,
+          baselineVal: baseCompRef,
+          minY: 50,
+          maxY: 100,
+          yTicks: [50, 75, 100],
+          formatVal: v => `${v}%`,
+          formatLabel: v => `${v}%`,
+          pillar,
+          weeklyScores,
+          weeklyComps,
+          weeklyQuals,
+          seriesName: 'Completion',
+          dotColor: '#001E62'
+        });
+      }
+
+      const qualContainer = document.getElementById('dtQualSvgContainer');
+      if (qualContainer) {
+        const weeklyQualPcts = weeklyQuals.map(q => Math.round((q / pillar.qualMax) * 100));
+        const baseQualPctRef = Math.round((baseQualRef / pillar.qualMax) * 100);
+        qualContainer.innerHTML = buildSingleDotChartSVG({
+          scoredWeeks,
+          seriesByWeekIdx: weeklyQualPcts,
+          baselineVal: baseQualPctRef,
+          minY: 0,
+          maxY: 100,
+          yTicks: [0, 50, 100],
+          formatVal: v => `${v}%`,
+          formatLabel: v => `${v}%`,
+          pillar,
+          weeklyScores,
+          weeklyComps,
+          weeklyQuals,
+          seriesName: 'Quality',
+          dotColor: '#001E62'
+        });
+      }
+
+      const subcomp1Container = document.getElementById('dtSubcomp1SvgContainer');
+      if (subcomp1Container && pillar.isHospitality && (pillar.subcomponents || []).length > 0) {
+        subcomp1Container.innerHTML = buildSubcomponentChartSVG({
+          scoredWeeks,
+          subcomponents: [pillar.subcomponents[0]],
+          pillar,
+          storeOffset,
+          weeklyScores,
+          weeklyComps,
+          weeklyQuals
+        });
+      }
+
+      const subcomp2Container = document.getElementById('dtSubcomp2SvgContainer');
+      if (subcomp2Container && pillar.isHospitality && (pillar.subcomponents || []).length > 1) {
+        subcomp2Container.innerHTML = buildSubcomponentChartSVG({
+          scoredWeeks,
+          subcomponents: [pillar.subcomponents[1]],
+          pillar,
+          storeOffset,
+          weeklyScores,
+          weeklyComps,
+          weeklyQuals
+        });
+      }
+    }
+
+    function showWeeklyDotTooltip(event, weekLabel, score, compPct, qualDisplay, extraDetail = '') {
+      const tip = document.getElementById('weeklyDotTooltip');
+      if (!tip) return;
+      document.getElementById('wdtTitle').textContent = weekLabel;
+      document.getElementById('wdtScore').textContent = extraDetail || `Pillar Score: ${score} / 100`;
+      document.getElementById('wdtComp').textContent = `Completion: ${compPct}%`;
+      document.getElementById('wdtQual').textContent = `Quality: ${qualDisplay}`;
+      tip.classList.remove('hidden');
+      moveWeeklyDotTooltip(event);
+    }
+
+    function moveWeeklyDotTooltip(event) {
+      const tip = document.getElementById('weeklyDotTooltip');
+      if (!tip || tip.classList.contains('hidden')) return;
+      const offsetX = 14;
+      const offsetY = -12;
+      const maxLeft = window.innerWidth - tip.offsetWidth - 10;
+      const left = Math.min(maxLeft, Math.max(8, event.clientX + offsetX));
+      const top = Math.max(8, event.clientY + offsetY);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function hideWeeklyDotTooltip() {
+      document.getElementById('weeklyDotTooltip')?.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. SLICER DROPDOWNS, NAVIGATION & USER INTERACTIONS
+    // =========================================================================
+    function populateDropdowns() {
+      const storeListEl = document.getElementById('storeDropdownList');
+      const allowedStores = STORES.filter(s => DEMO_ALLOWED_STORE_IDS.includes(s.id));
+      storeListEl.innerHTML = allowedStores.map(s => {
+        const isSelected = s.id === state.selectedStoreId;
+        const isMyStore = s.id === DEMO_USER_STORE_ID;
+        const isPairStore = DEMO_ALLOWED_STORE_IDS.includes(s.id) && !isMyStore;
+        const label = `Store #${s.id} - ${s.gm}`;
+        return `
+          <button onclick="selectStore('${s.id}')" class="w-full text-left px-3 py-1.5 text-[11.5px] flex items-center justify-between gap-2 hover:bg-[#F3F2F1] cursor-pointer ${isSelected ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
+            <span class="flex items-center gap-1.5 min-w-0 truncate">
+              <span class="truncate">${label}</span>
+              ${isMyStore ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">you</span>` : ''}
+              ${isPairStore ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">pair</span>` : ''}
+            </span>
+            <span class="text-[10px] text-[#605E5C] shrink-0">${s.district}</span>
+          </button>
+        `;
+      }).join('');
+
+      const weekListEl = document.getElementById('weekDropdownList');
+      const orderedWeeks = [...WEEKS].reverse();
+      weekListEl.innerHTML = orderedWeeks.map(w => {
+        const isSelected = w.week === state.selectedWeek;
+        const badge = w.isBaseline
+          ? `<span class="text-[9px] font-bold px-1.5 py-[1px] rounded-[2px] bg-[#FEF3C7] text-[#92400E]">BASE</span>`
+          : `<span class="text-[9px] font-bold px-1.5 py-[1px] rounded-[2px] bg-[#DBEAFE] text-[#1E40AF]">W${w.scoredWeekNum}</span>`;
+        return `
+          <button onclick="selectWeek(${w.week})" class="w-full text-left px-3 py-1.5 text-[11.5px] flex items-center justify-between gap-2 hover:bg-[#F3F2F1] cursor-pointer ${isSelected ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
+            <span class="truncate">${w.label}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDropdown(id) {
+      const target = document.getElementById(id);
+      const allIds = ['storeDropdown', 'weekDropdown'];
+      allIds.forEach(otherId => {
+        if (otherId !== id) {
+          document.getElementById(otherId)?.classList.add('hidden');
+        }
+      });
+      target?.classList.toggle('hidden');
+    }
+
+    function closeAllDropdowns() {
+      ['storeDropdown', 'weekDropdown'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+    }
+
+    function selectStore(storeId) {
+      if (!DEMO_ALLOWED_STORE_IDS.includes(storeId)) {
+        showInfoToast('Demo view is restricted to your GM pair (B. Kim & E. Ortiz)');
+        return;
+      }
+      state.selectedStoreId = storeId;
+      closeAllDropdowns();
+      populateDropdowns();
+      renderAll();
+      showInfoToast(`Filtered report to Store #${storeId}`);
+    }
+
+    function selectWeek(weekNum) {
+      state.selectedWeek = weekNum;
+      closeAllDropdowns();
+      populateDropdowns();
+      renderAll();
+      const wk = WEEKS.find(w => w.week === weekNum);
+      if (wk) {
+        showInfoToast(`Through slicer set to ${wk.label}`);
+      }
+    }
+
+    function setLeaderboardSort(mode) {
+      state.leaderboardSort = mode;
+      renderAll();
+    }
+
+    function setDailyLogTab(tabName) {
+      state.dailyLogTab = tabName === 'quality' ? 'quality' : 'completion';
+      renderAll();
+    }
+
+    function switchPage(pageName) {
+      state.activePage = pageName === 'drillthrough' ? 'drillthrough' : 'overview';
+      const overviewEl = document.getElementById('page-overview');
+      const drillEl = document.getElementById('page-drillthrough');
+      const tabOverview = document.getElementById('tab-overview');
+      const tabDrill = document.getElementById('tab-drillthrough');
+      const pageInd = document.getElementById('pageNumIndicator');
+
+      overviewEl?.classList.add('hidden');
+      drillEl?.classList.add('hidden');
+      if (overviewEl) overviewEl.style.display = 'none';
+      if (drillEl) drillEl.style.display = 'none';
+
+      tabOverview?.classList.remove('active');
+      tabDrill?.classList.remove('active');
+
+      if (state.activePage === 'drillthrough') {
+        drillEl?.classList.remove('hidden');
+        if (drillEl) drillEl.style.display = 'flex';
+        tabDrill?.classList.add('active');
+        if (pageInd) pageInd.textContent = '2';
+      } else {
+        overviewEl?.classList.remove('hidden');
+        if (overviewEl) overviewEl.style.display = 'grid';
+        tabOverview?.classList.add('active');
+        if (pageInd) pageInd.textContent = '1';
+      }
+      renderAll();
+    }
+
+    function openPillarDrillthrough(pillarId) {
+      state.drillthroughPillarId = pillarId;
+      switchPage('drillthrough');
+    }
+
+    function changeDrillthroughPillar(pillarId) {
+      state.drillthroughPillarId = Number(pillarId);
+      renderAll();
+    }
+
+    function openPillarContextMenu(event, pillarId) {
+      event.preventDefault();
+      state.contextMenuPillarId = pillarId;
+      const pillar = BASE_PILLARS.find(p => p.id === pillarId);
+      const menu = document.getElementById('pbiContextMenu');
+      const header = document.getElementById('ctxMenuHeader');
+      if (header && pillar) {
+        header.textContent = `Pillar ${pillar.id}: ${pillar.title}`;
+      }
+      if (menu) {
+        const left = Math.min(event.clientX, window.innerWidth - 240);
+        const top = Math.min(event.clientY, window.innerHeight - 110);
+        menu.style.left = `${Math.max(8, left)}px`;
+        menu.style.top = `${Math.max(8, top)}px`;
+        menu.classList.remove('hidden');
+      }
+    }
+
+    function closeContextMenu() {
+      document.getElementById('pbiContextMenu')?.classList.add('hidden');
+    }
+
+    function executeDrillthroughFromMenu() {
+      const pid = state.contextMenuPillarId || state.drillthroughPillarId;
+      closeContextMenu();
+      openPillarDrillthrough(pid);
+    }
+
+    function showPillarDaxFromMenu() {
+      const pid = state.contextMenuPillarId || state.drillthroughPillarId;
+      const pillar = BASE_PILLARS.find(p => p.id === pid);
+      closeContextMenu();
+      const name = pillar ? pillar.title : 'Pillar';
+      showInfoToast(`DAX [${name} Score] = 0.40 * [Task Completion %] + 0.60 * [Quality %]`);
+    }
+
+    function toggleArchNotes() {
+      state.showArchNotes = !state.showArchNotes;
+      document.getElementById('archBanner')?.classList.toggle('hidden', !state.showArchNotes);
+      document.querySelectorAll('.arch-badge').forEach(el => {
+        el.classList.toggle('hidden', !state.showArchNotes);
+      });
+      const label = document.getElementById('archNotesLabel');
+      if (label) {
+        label.textContent = `PBI Architecture Notes: ${state.showArchNotes ? 'ON' : 'OFF'}`;
+      }
+    }
+
+    function resetReport() {
+      state.selectedStoreId = DEMO_USER_STORE_ID;
+      state.selectedWeek = 10;
+      state.scoringMode = 'cumulative';
+      state.leaderboardSort = 'overall';
+      state.activePage = 'overview';
+      state.drillthroughPillarId = 6;
+      state.dailyLogTab = 'completion';
+      closeContextMenu();
+      switchPage('overview');
+      populateDropdowns();
+      showInfoToast('Reset report to default (Store #0563 - B. Kim, Week 8)');
+    }
+
+    let toastTimer = null;
+    function showInfoToast(message) {
+      const toast = document.getElementById('pbiToast');
+      const textEl = document.getElementById('pbiToastText');
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // Close dropdowns and context menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#storeSlicerBtn') && !e.target.closest('#storeDropdown')) {
+        document.getElementById('storeDropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#weekSlicerBtn') && !e.target.closest('#weekDropdown')) {
+        document.getElementById('weekDropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#pbiContextMenu')) {
+        closeContextMenu();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDropdowns();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
