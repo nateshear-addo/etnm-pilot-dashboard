@@ -1189,7 +1189,8 @@
       bodyEl.innerHTML = rows.map((st, idx) => {
         const displayRank = sortMode === 'improved' ? st.improvedRank : st.officialRank;
         const isSelected = st.id === state.selectedStoreId;
-        const isMyPairPartner = DEMO_ALLOWED_STORE_IDS.includes(st.id) && st.id !== DEMO_USER_STORE_ID;
+        const isMyStore = st.id === DEMO_USER_STORE_ID;
+        const isMyPairPartner = DEMO_ALLOWED_STORE_IDS.includes(st.id) && !isMyStore;
         const rowBg = isSelected ? 'bg-[#EFF6FF] font-semibold' : '';
         const deltaColor = st.impDelta >= 0 ? 'text-[#0284C7]' : 'text-[#D9272E]';
 
@@ -1199,7 +1200,7 @@
             <div class="col-span-4 truncate pr-1 flex items-center gap-1">
               <span class="text-[#252423] truncate">#${st.id}</span>
               <span class="text-[10.5px] text-[#605E5C] truncate">${st.gm.split(' ')[1]}</span>
-              ${isSelected ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">you</span>` : ''}
+              ${isMyStore ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">you</span>` : ''}
               ${isMyPairPartner ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">pair</span>` : ''}
             </div>
             <div class="col-span-4 text-right din-num text-[#001E62] font-semibold">${st.activeScore.toFixed(1)}</div>
