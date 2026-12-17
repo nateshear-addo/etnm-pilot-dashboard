@@ -109,6 +109,11 @@
       display: none !important;
     }
 
+    /* Hide GM-only elements strictly in SSC View */
+    .ssc-view .gm-only {
+      display: none !important;
+    }
+
     /* Native Power BI Slicer Dropdown */
     .pbi-slicer {
       background: #FFFFFF;
@@ -253,7 +258,7 @@
       <div class="bg-[#001E62] text-white min-h-[48px] py-1.5 px-4 flex items-center justify-between border-b-[3px] border-[#E31837] shrink-0 relative gap-3">
         <div class="arch-badge hidden">Shape Banner + GM/SSC View Toggle + Slicers</div>
 
-        <!-- Left: Brand + Competition Title + GM View Refresh Note -->
+        <!-- Left: Brand + Competition Title -->
         <div class="flex items-center gap-3 shrink-0">
           <div class="font-extrabold text-[21px] tracking-tight leading-none">RaceTrac</div>
           <div class="h-6 w-[1px] bg-white/25"></div>
@@ -261,9 +266,6 @@
             <div class="text-[9px] font-bold tracking-[0.09em] uppercase text-[#93B4F5] leading-tight">GUEST EXPERIENCE COMPETITION</div>
             <div class="flex items-center gap-2">
               <span class="font-bold text-[14px] leading-tight">Earn the Next Moment</span>
-              <span id="gmRefreshNote" class="text-[10px] font-medium text-[#FBC02D] bg-white/10 border border-white/15 px-1.5 py-[1px] rounded-[2px] leading-tight">
-                Refreshes weekly on Mondays.
-              </span>
             </div>
           </div>
         </div>
@@ -357,7 +359,7 @@
               <button onclick="showFormulaToast('DAX: [Composite] = 0.10*[RTR Completion] + 0.30*[Hospitality Quality] + 0.15*[RTR Quality] + 0.45*[Guest Impact] (each calculated cumulatively first)')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer px-1 bg-[#EFF6FF] rounded" title="View DAX Formula">ƒx View DAX Formula</button>
             </div>
 
-            <!-- Side 1: Official Cumulative Score + Overall Rank -->
+            <!-- Side 1: Official Cumulative Score + Overall Rank (GM) / Overall Mean & Median (SSC) -->
             <div class="pr-2 flex flex-col justify-between h-full">
               <div class="flex items-center justify-between gap-2">
                 <div id="heroScoreLabel" class="text-[12.5px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight truncate">
@@ -368,7 +370,7 @@
                 </span>
               </div>
               <div class="flex items-end justify-between gap-4">
-                <div class="flex flex-col gap-0.5">
+                <div class="flex flex-col gap-0.5 min-w-0">
                   <div class="flex items-baseline gap-2">
                     <span id="heroScoreVal" class="din-num font-bold text-[38px] leading-none text-white">81%</span>
                     <span id="heroLevelUpBadge" class="hidden bg-[#FBC02D] text-[#001E62] text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-[2px] tracking-wide shadow-sm">
@@ -379,17 +381,29 @@
                     cumulative score (Week 1 through selected week)
                   </div>
                 </div>
-                <div id="heroRankWrap" class="flex flex-col items-end gap-0.5 shrink-0">
+                <!-- GM View Right Side: Rank -->
+                <div id="heroRankWrap" class="gm-only flex flex-col items-end gap-0.5 shrink-0">
                   <div class="flex items-baseline gap-1">
                     <span id="heroRankVal" class="din-num font-bold text-[36px] leading-none text-white">#12</span>
                     <span id="heroRankTotal" class="text-[13px] text-white/75 font-semibold">/ 20</span>
                   </div>
                   <span id="heroRankCaption" class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
                 </div>
+                <!-- SSC View Right Side: Overall Mean & Overall Median -->
+                <div id="heroCompStatsWrap" class="ssc-only flex items-end gap-3.5 shrink-0">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span id="heroCompMeanVal" class="din-num font-bold text-[24px] leading-none text-white">81%</span>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#93B4F5] leading-tight">Overall Mean</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-0.5 pl-3 border-l border-white/20">
+                    <span id="heroCompMedianVal" class="din-num font-bold text-[24px] leading-none text-white">81%</span>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#93B4F5] leading-tight">Overall Median</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Side 2: Score Improvement + Improvement Rank -->
+            <!-- Side 2: Score Improvement + Improvement Rank (GM) / Overall Mean & Median (SSC) -->
             <div class="pl-5 border-l border-white/20 flex flex-col justify-between h-full">
               <div class="flex items-center justify-between">
                 <span class="text-[12.5px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight">
@@ -398,7 +412,7 @@
                 <button onclick="showFormulaToast('DAX: [Improvement] = ([Competition Composite] - [Baseline Composite]) * 100 in points (Baseline 1 + Baseline 2 pooled)')" class="ssc-only text-[10px] font-bold text-[#FBC02D] hover:underline cursor-pointer">ƒx</button>
               </div>
               <div class="flex items-end justify-between gap-4">
-                <div class="flex flex-col gap-0.5">
+                <div class="flex flex-col gap-0.5 min-w-0">
                   <div class="flex items-baseline gap-1.5">
                     <span id="heroImpDeltaVal" class="din-num font-bold text-[38px] leading-none text-[#38BDF8]">+10.4 pts</span>
                   </div>
@@ -406,12 +420,24 @@
                     vs. 71% baseline composite
                   </div>
                 </div>
-                <div id="heroImpRankWrap" class="flex flex-col items-end gap-0.5 shrink-0">
+                <!-- GM View Right Side: Rank -->
+                <div id="heroImpRankWrap" class="gm-only flex flex-col items-end gap-0.5 shrink-0">
                   <div class="flex items-baseline gap-1">
                     <span id="heroImpRankVal" class="din-num font-bold text-[36px] leading-none text-[#38BDF8]">#3</span>
                     <span id="heroImpRankTotal" class="text-[13px] text-[#38BDF8]/85 font-semibold">/ 20</span>
                   </div>
                   <span id="heroImpRankCaption" class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
+                </div>
+                <!-- SSC View Right Side: Overall Mean & Overall Median -->
+                <div id="heroImpStatsWrap" class="ssc-only flex items-end gap-3.5 shrink-0">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span id="heroImpMeanVal" class="din-num font-bold text-[22px] leading-none text-[#38BDF8]">+6.3 pts</span>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#93B4F5] leading-tight">Overall Mean</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-0.5 pl-3 border-l border-white/20">
+                    <span id="heroImpMedianVal" class="din-num font-bold text-[22px] leading-none text-[#38BDF8]">+6.0 pts</span>
+                    <span class="text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#93B4F5] leading-tight">Overall Median</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -675,7 +701,7 @@
             Pillar Completion and Quality Drill Down
           </span>
           <span class="ssc-only text-[11px] text-[#001E62] font-semibold">
-            SSC Mode: Select any pillar tile to inspect weekly behavior/task trends & full shift-level handoff log below
+            SSC Mode: Select any pillar tile to inspect weekly behavior/task trends
           </span>
         </div>
 
@@ -731,28 +757,16 @@
           </div>
         </div>
 
-        <!-- DAILY SHIFT LOG TABLE (SSC VIEW: TASKS ASSIGNED/COMPLETED BY PILLAR + 8 HANDOFF RATINGS; GM VIEW: SUMMARY SHIFT LOG) -->
-        <div id="dailyScoreLogCard" class="pbi-visual p-3.5 flex flex-col shrink-0">
+        <!-- DAILY SHIFT LOG TABLE (VISIBLE IN GM VIEW ONLY; HIDDEN IN SSC VIEW) -->
+        <div id="dailyScoreLogCard" class="gm-only pbi-visual p-3.5 flex flex-col shrink-0">
           <div class="arch-badge hidden">Table Visual — Daily Shift Log</div>
-          <div class="pbi-visual-header ssc-only">
-            <span class="text-[9.5px] font-semibold text-[#605E5C]">Shift Grain Table</span>
-            <button onclick="showFormulaToast('DAX: Grain = Store x Date x Shift (3 shifts/day, up to 21 handoffs/wk). SSC View shows assigned/completed Jolt tasks per RaceTrac Ready pillar and all 8 handoff ratings across the active filter scope.')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer">ƒx View DAX Formula</button>
-          </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div>
-              <h3 id="dailyLogTitle" class="font-bold text-[15px] text-[#001E62] leading-tight">Daily Log by Shift</h3>
+              <h3 id="dailyLogTitle" class="font-bold text-[15px] text-[#001E62] leading-tight">Daily Shift Log</h3>
               <p id="dailyLogSubtitle" class="text-[10.5px] text-[#605E5C] mt-0.5">
                 Daily shift log across the competition period (Jan 12–Mar 22)
               </p>
-            </div>
-            <div class="text-[10px] text-[#605E5C] flex items-center gap-2">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#6CCFF0]"></span>Clean</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#52B447]"></span>Stocked</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#963D96]"></span>Food</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F2A71B]"></span>Welcome</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#E8457E]"></span>Personal</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#E2211C]"></span>Make it Right</span>
             </div>
           </div>
 
@@ -1216,7 +1230,6 @@
     // =========================================================================
     // 3. TRUE POOLED CUMULATIVE SCORING ENGINE (SUPPORTS 1 OR MULTIPLE STORES)
     // =========================================================================
-    // Pools raw counts across one or more storeIds and any slice of weekIndices (never averages percentages)
     function computePooledMetricsForStores(storeIds, weekIndices) {
       const ids = Array.isArray(storeIds) ? storeIds : [storeIds];
       const totals = {
@@ -1346,6 +1359,20 @@
       return computePooledMetricsForStores([storeId], weekIndices);
     }
 
+    function calcMean(values) {
+      if (!values.length) return 0;
+      return values.reduce((sum, v) => sum + v, 0) / values.length;
+    }
+
+    function calcMedian(values) {
+      if (!values.length) return 0;
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0
+        ? (sorted[mid - 1] + sorted[mid]) / 2
+        : sorted[mid];
+    }
+
     // =========================================================================
     // 4. APPLICATION STATE (DEFAULT: GM VIEW, USER STORE #0563, PARTNER #0491)
     // =========================================================================
@@ -1355,12 +1382,12 @@
 
     const state = {
       viewMode: 'gm', // 'gm' (default) | 'ssc'
-      selectedStoreId: DEMO_USER_STORE_ID, // In GM View: '0563' or '0491'; in SSC View: 'ALL' or a specific store ID
+      selectedStoreId: DEMO_USER_STORE_ID,
       selectedWeek: 10, // 1..10 (1=Base 1, 2=Base 2, 3..10=Weeks 1..8)
-      selectedDistrict: 'ALL', // SSC filter (mutually exclusive with GM Pair & Store)
-      selectedPairId: 'ALL',   // SSC filter (mutually exclusive with District & Store)
-      leaderboardSort: 'overall', // 'overall' | 'improved' | 'pair'
-      activePage: 'overview', // 'overview' | 'drillthrough'
+      selectedDistrict: 'ALL',
+      selectedPairId: 'ALL',
+      leaderboardSort: 'overall',
+      activePage: 'overview',
       drillthroughPillarId: 6,
       contextMenuPillarId: null,
       showArchNotes: false
@@ -1413,6 +1440,16 @@
           improvedRank: 1
         };
       });
+
+      // Overall Mean & Overall Median across all 20 pilot stores (for SSC View Hero Card)
+      const allCompScores = allStores.map(s => s.activeCompositePct);
+      const allImpScores = allStores.map(s => s.impPts);
+      const overallStats = {
+        compMeanPct: calcMean(allCompScores),
+        compMedianPct: calcMedian(allCompScores),
+        impMeanPts: calcMean(allImpScores),
+        impMedianPts: calcMedian(allImpScores)
+      };
 
       // Ranks across all 20 pilot stores
       const sortedByComposite = [...allStores].sort((a, b) => b.activeCompositePct - a.activeCompositePct);
@@ -1481,7 +1518,6 @@
       const pairByPooledImp = [...allPairPooled].sort((a, b) => b.pooledImpPts - a.pooledImpPts);
       pairByPooledImp.forEach((p, idx) => { p.pooledImpRank = idx + 1; });
 
-      // Determine active scope (GM View = single selected store; SSC View = holistic All 20 Stores OR single active filter: District, GM Pair, or Store)
       let filteredStores = allStores;
       let filteredPairs = allGmPairs;
       let scope = null;
@@ -1509,7 +1545,6 @@
           impRankCaption: 'Rank'
         };
       } else {
-        // SSC View: Mutually exclusive filter (at most ONE of District, GM Pair, or Store is active; otherwise holistic All 20 Stores)
         if (state.selectedDistrict !== 'ALL') {
           filteredStores = allStores.filter(s => s.district === state.selectedDistrict);
           filteredPairs = allGmPairs.filter(p => p.district === state.selectedDistrict);
@@ -1583,7 +1618,6 @@
             impRankCaption: 'Store Rank'
           };
         } else {
-          // Holistic All 20 Pilot Stores
           const allIds = STORES.map(s => s.id);
           const fleetBase = computePooledMetricsForStores(allIds, baselineIndices);
           const fleetActive = isBaselineMode ? fleetBase : computePooledMetricsForStores(allIds, competitionIndices);
@@ -1621,6 +1655,7 @@
         allGmPairs,
         filteredStores,
         filteredPairs,
+        overallStats,
         scope
       };
     }
@@ -1640,11 +1675,6 @@
       document.getElementById('btnSscView')?.classList.toggle('active', state.viewMode === 'ssc');
       document.getElementById('footerViewBadge').textContent = state.viewMode === 'gm' ? 'GM View' : 'SSC View';
 
-      const gmNote = document.getElementById('gmRefreshNote');
-      if (gmNote) {
-        gmNote.classList.toggle('hidden', state.viewMode !== 'gm');
-      }
-
       if (state.viewMode === 'gm') {
         state.selectedDistrict = 'ALL';
         state.selectedPairId = 'ALL';
@@ -1655,7 +1685,6 @@
           toggleArchNotes();
         }
       } else {
-        // SSC View starts as a holistic picture of the competition across all 20 shops
         state.selectedDistrict = 'ALL';
         state.selectedPairId = 'ALL';
         state.selectedStoreId = 'ALL';
@@ -1744,6 +1773,7 @@
       const sc = model.scope;
       const m = sc.activeMetrics;
       const baseM = sc.baselineMetrics;
+      const stats = model.overallStats;
 
       // 1. Hero Navy Card
       document.getElementById('heroScoreLabel').textContent = model.isBaselineMode
@@ -1765,9 +1795,16 @@
         ? 'Baseline 1 + Baseline 2 pooled (Jan 12–25)'
         : `Week 1 through ${model.weekObj.shortLabel} pooled (${model.activePeriodIndices.length} wk${model.activePeriodIndices.length > 1 ? 's' : ''})`;
 
+      // GM View Rank elements
       document.getElementById('heroRankVal').textContent = sc.rankVal;
       document.getElementById('heroRankTotal').textContent = sc.rankTotal;
       document.getElementById('heroRankCaption').textContent = sc.rankCaption;
+
+      // SSC View Overall Mean & Overall Median for Composite Score
+      const compMeanEl = document.getElementById('heroCompMeanVal');
+      const compMedianEl = document.getElementById('heroCompMedianVal');
+      if (compMeanEl) compMeanEl.textContent = fmtWholePct(stats.compMeanPct);
+      if (compMedianEl) compMedianEl.textContent = fmtWholePct(stats.compMedianPct);
 
       const impEl = document.getElementById('heroImpDeltaVal');
       if (model.isBaselineMode) {
@@ -1775,9 +1812,18 @@
       } else {
         impEl.textContent = fmtImpPts(sc.impPts, true);
       }
+
+      // GM View Improvement Rank elements
       document.getElementById('heroImpRankVal').textContent = sc.impRankVal;
       document.getElementById('heroImpRankTotal').textContent = sc.impRankTotal;
       document.getElementById('heroImpRankCaption').textContent = sc.impRankCaption;
+
+      // SSC View Overall Mean & Overall Median for Improvement
+      const impMeanEl = document.getElementById('heroImpMeanVal');
+      const impMedianEl = document.getElementById('heroImpMedianVal');
+      if (impMeanEl) impMeanEl.textContent = model.isBaselineMode ? '0.0 pts' : fmtImpPts(stats.impMeanPts, true);
+      if (impMedianEl) impMedianEl.textContent = model.isBaselineMode ? '0.0 pts' : fmtImpPts(stats.impMedianPts, true);
+
       document.getElementById('heroBaselineRef').textContent = `vs. ${fmtWholePct(baseM.compositePct)} baseline composite`;
 
       // 2. Cumulative Score Component Cards (Whole number %)
@@ -1997,7 +2043,6 @@
       const m = sc.activeMetrics;
       const baseM = sc.baselineMetrics;
 
-      // Header summary populated directly from active scope (single store, district, GM pair, or all 20 stores)
       document.getElementById('dtStoreName').textContent = sc.title;
       document.getElementById('dtStoreMeta').textContent = sc.meta;
 
@@ -2023,7 +2068,6 @@
       document.getElementById('dtHeroImpRankCaption').textContent = sc.impRankCaption;
       document.getElementById('dtHeroBaselineRef').textContent = `vs. ${fmtWholePct(baseM.compositePct)} baseline composite`;
 
-      // Render 6 color-coded Pillar Selector Cards
       const hospPillars = PILLARS.filter(p => p.isHospitality);
       const readyPillars = PILLARS.filter(p => !p.isHospitality);
 
@@ -2033,13 +2077,14 @@
       const activePillar = PILLARS.find(item => item.id === state.drillthroughPillarId) || PILLARS[5];
       state.drillthroughPillarId = activePillar.id;
 
-      // Chart Header with Pillar Color
       const dotEl = document.getElementById('dtChartColorDot');
       if (dotEl) dotEl.style.backgroundColor = activePillar.color;
       document.getElementById('dtChartTitle').textContent = `${activePillar.title} Weekly Performance`;
 
       renderWeeklyPillarCharts(activePillar, sc, model);
-      renderDailyShiftLog(sc, model);
+      if (state.viewMode === 'gm') {
+        renderDailyShiftLog(sc, model);
+      }
       renderBusinessImpactTable(sc, model);
     }
 
@@ -2071,7 +2116,6 @@
       const chartsGridEl = document.getElementById('dtWeeklyChartsGrid');
       if (!chartsGridEl) return;
 
-      // Compute weekly pooled values across active scope.storeIds for each of the 10 weeks
       const perWeekMetrics = WEEKS.map((_, wIdx) => computePooledMetricsForStores(scope.storeIds, [wIdx]));
       const baselineRefMetrics = scope.baselineMetrics;
       const scoredWeeks = WEEKS.filter(wk => !wk.isBaseline);
@@ -2290,154 +2334,67 @@
         '3rd': 'bg-[#EDE9FE] text-[#5B21B6] border border-[#C4B5FD]'
       };
 
-      const isMultiStore = !scope.isSingleStore;
-
-      // Build ordered entries newest day first across active scope.stores
-      // For multi-store SSC views (All 20 Stores, District, or GM Pair), list each store's daily 3-shift entries (capped cleanly for DOM speed while covering full scope)
+      const store = scope.singleStore || scope.stores[0];
       const dayEntries = [];
       for (let wIdx = state.selectedWeek - 1; wIdx >= 0; wIdx--) {
         const wkLabel = WEEKS[wIdx].shortLabel;
+        const wkData = RAW_STORE_DATA[store.id][wIdx];
         for (let d = 6; d >= 0; d--) {
-          scope.stores.forEach(st => {
-            const wkData = RAW_STORE_DATA[st.id][wIdx];
-            const dayShifts = wkData.shifts.slice(d * 3, d * 3 + 3);
-            dayEntries.push({
-              store: st,
-              weekLabel: wkLabel,
-              calDay: dayShifts[0].calDay,
-              shifts: dayShifts
-            });
+          const dayShifts = wkData.shifts.slice(d * 3, d * 3 + 3);
+          dayEntries.push({
+            store,
+            weekLabel: wkLabel,
+            calDay: dayShifts[0].calDay,
+            shifts: dayShifts
           });
         }
       }
 
       const totalShiftsInScope = dayEntries.length * 3;
-      // Cap rendered DOM groups to 140 (420 shift rows) when all 20 stores are pooled so scrolling stays instant
-      const maxGroups = isMultiStore ? 140 : dayEntries.length;
-      const visibleEntries = dayEntries.slice(0, maxGroups);
-
-      if (state.viewMode === 'ssc') {
-        if (titleEl) titleEl.textContent = 'Daily Log by Shift (Jolt Tasks by Pillar & 8 Handoff Ratings)';
-        if (subEl) {
-          const capNote = totalShiftsInScope > visibleEntries.length * 3
-            ? ` (showing most recent ${(visibleEntries.length * 3).toLocaleString('en-US')} of ${totalShiftsInScope.toLocaleString('en-US')} shift entries)`
-            : ` (${totalShiftsInScope.toLocaleString('en-US')} shifts)`;
-          subEl.textContent = `${scope.title} — through ${model.weekObj.shortLabel}${capNote}`;
-        }
-
-        headEl.innerHTML = `
-          <tr class="bg-[#001E62] text-white text-[9px] uppercase tracking-wider">
-            <th colspan="${isMultiStore ? 4 : 3}" class="py-1.5 px-2 border-b border-r border-white/15 text-left">Shift Context</th>
-            <th colspan="3" class="py-1.5 px-2 border-b border-r border-white/15 text-center bg-[#002B8C]">Jolt Tasks (Completed / Assigned)</th>
-            <th colspan="3" class="py-1.5 px-2 border-b border-r border-white/15 text-center bg-[#0F172A]">RaceTrac Ready Ratings (1–3)</th>
-            <th colspan="5" class="py-1.5 px-2 border-b border-white/15 text-center bg-[#1E293B]">Read the Room Hospitality Ratings (1–5)</th>
-          </tr>
-          <tr class="text-[9px]">
-            <th class="py-1.5 px-2 border-b border-[#D2D0CE] whitespace-nowrap">Date</th>
-            ${isMultiStore ? `<th class="py-1.5 px-2 border-b border-[#D2D0CE] whitespace-nowrap">Store</th>` : ''}
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] whitespace-nowrap">Shift</th>
-            <th class="py-1.5 px-2 border-b border-r border-[#D2D0CE] whitespace-nowrap">MOD</th>
-            <th class="py-1.5 px-2 border-b border-[#D2D0CE] text-right whitespace-nowrap" style="border-top: 3px solid #6CCFF0;">Clean</th>
-            <th class="py-1.5 px-2 border-b border-[#D2D0CE] text-right whitespace-nowrap" style="border-top: 3px solid #52B447;">Stocked</th>
-            <th class="py-1.5 px-2 border-b border-r border-[#D2D0CE] text-right whitespace-nowrap" style="border-top: 3px solid #963D96;">Fresh Food</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #6CCFF0;" title="Clean & Reliable Stores (1-3)">Clean</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #52B447;" title="Stocked & Ready to Shop (1-3)">Stock</th>
-            <th class="py-1.5 px-1.5 border-b border-r border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #963D96;" title="Fresh For You Food (1-3)">Food</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #F2A71B;" title="Greet like you mean it (1-5)">Greet</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #F2A71B;" title="Create sincere interactions (1-5)">Sincere</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #E8457E;" title="Treat guests with CARE (1-5)">CARE</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #E2211C;" title="Own the problem (1-5)">Own</th>
-            <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] text-center whitespace-nowrap" style="border-top: 3px solid #E2211C;" title="Make it a BLAST (1-5)">BLAST</th>
-          </tr>
-        `;
-
-        bodyEl.innerHTML = visibleEntries.map((dg, dIdx) => {
-          const rowBg = dIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
-          return dg.shifts.map((sh, sIdx) => {
-            const isFirst = sIdx === 0;
-            const isLast = sIdx === 2;
-            const divider = isLast ? 'border-b-2 border-b-[#CBD5E1]' : 'border-b border-b-[#F1F5F9]';
-            const r = sh.ratings;
-
-            return `
-              <tr class="${rowBg} ${divider} hover:bg-[#EFF6FF]/60">
-                <td class="py-1 px-2 text-[11px] whitespace-nowrap ${isFirst ? 'font-bold text-[#001E62]' : 'text-[#94A3B8]'}">
-                  ${isFirst ? `${dg.calDay.dateLabel} <span class="text-[9px] font-semibold text-[#605E5C]">(${dg.weekLabel})</span>` : '↳ same day'}
-                </td>
-                ${isMultiStore ? `<td class="py-1 px-2 text-[11px] font-semibold text-[#252423] whitespace-nowrap">#${dg.store.id} <span class="text-[9.5px] font-normal text-[#605E5C]">${dg.store.gm.split(' ')[1]}</span></td>` : ''}
-                <td class="py-1 px-1.5 whitespace-nowrap">
-                  <span class="inline-block px-1.5 py-[1px] rounded-full text-[9.5px] font-bold ${shiftBadgeMap[sh.shiftLabel]}">${sh.shiftLabel}</span>
-                </td>
-                <td class="py-1 px-2 border-r border-[#E2E8F0] text-[11px] text-[#323130] whitespace-nowrap">${sh.mod}</td>
-                <td class="py-1 px-2 text-right din-num text-[11px] font-semibold whitespace-nowrap">${sh.tasks.clean.completed}/${sh.tasks.clean.assigned}</td>
-                <td class="py-1 px-2 text-right din-num text-[11px] font-semibold whitespace-nowrap">${sh.tasks.stocked.completed}/${sh.tasks.stocked.assigned}</td>
-                <td class="py-1 px-2 border-r border-[#E2E8F0] text-right din-num text-[11px] font-semibold whitespace-nowrap">${sh.tasks.food.completed}/${sh.tasks.food.assigned}</td>
-                ${r ? `
-                  <td class="py-1 px-1.5 text-center din-num font-bold text-[#001E62]">${r.clean}/3</td>
-                  <td class="py-1 px-1.5 text-center din-num font-bold text-[#001E62]">${r.stocked}/3</td>
-                  <td class="py-1 px-1.5 border-r border-[#E2E8F0] text-center din-num font-bold text-[#001E62]">${r.food}/3</td>
-                  <td class="py-1 px-1.5 text-center din-num font-semibold text-[#252423]">${r.greet}/5</td>
-                  <td class="py-1 px-1.5 text-center din-num font-semibold text-[#252423]">${r.sincere}/5</td>
-                  <td class="py-1 px-1.5 text-center din-num font-semibold text-[#252423]">${r.care}/5</td>
-                  <td class="py-1 px-1.5 text-center din-num font-semibold text-[#252423]">${r.own}/5</td>
-                  <td class="py-1 px-1.5 text-center din-num font-semibold text-[#252423]">${r.blast}/5</td>
-                ` : `
-                  <td colspan="8" class="py-1 px-2 text-center text-[10px] italic text-[#8A8886] bg-[#F3F2F1]/50">No shift handoff submitted</td>
-                `}
-              </tr>
-            `;
-          }).join('');
-        }).join('');
-      } else {
-        // GM View Daily Shift Summary Log
-        const store = scope.singleStore;
-        if (titleEl) titleEl.textContent = 'Daily Shift Log';
-        if (subEl) {
-          subEl.textContent = `Shift handoff quality & Jolt task completion for Store #${store.id} through ${model.weekObj.shortLabel} (${totalShiftsInScope} shifts)`;
-        }
-
-        headEl.innerHTML = `
-          <tr class="bg-[#001E62] text-white text-[9.5px] uppercase tracking-wider">
-            <th class="py-1.5 px-2.5 border-b border-white/15 text-left">Date</th>
-            <th class="py-1.5 px-2 border-b border-white/15 text-left">Shift</th>
-            <th class="py-1.5 px-2.5 border-b border-r border-white/15 text-left">MOD</th>
-            <th class="py-1.5 px-2.5 border-b border-white/15 text-right">Read the Room Hospitality Quality</th>
-            <th class="py-1.5 px-2.5 border-b border-r border-white/15 text-right">RaceTrac Ready Quality</th>
-            <th class="py-1.5 px-2.5 border-b border-white/15 text-right">RaceTrac Ready Completion</th>
-          </tr>
-        `;
-
-        bodyEl.innerHTML = visibleEntries.map((dg, dIdx) => {
-          const rowBg = dIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
-          return dg.shifts.map((sh, sIdx) => {
-            const isFirst = sIdx === 0;
-            const isLast = sIdx === 2;
-            const divider = isLast ? 'border-b-2 border-b-[#CBD5E1]' : 'border-b border-b-[#F1F5F9]';
-            const assSum = sh.tasks.clean.assigned + sh.tasks.stocked.assigned + sh.tasks.food.assigned;
-            const compSum = sh.tasks.clean.completed + sh.tasks.stocked.completed + sh.tasks.food.completed;
-            const compPct = assSum > 0 ? Math.round((compSum / assSum) * 100) : 0;
-
-            const r = sh.ratings;
-            const hospPct = r ? Math.round(((r.greet + r.sincere + r.care + r.own + r.blast) / 25) * 100) : null;
-            const rtrPct = r ? Math.round(((r.clean + r.stocked + r.food) / 9) * 100) : null;
-
-            return `
-              <tr class="${rowBg} ${divider} hover:bg-[#EFF6FF]/60">
-                <td class="py-1.5 px-2.5 text-[11.5px] whitespace-nowrap ${isFirst ? 'font-bold text-[#001E62]' : 'text-[#94A3B8]'}">
-                  ${isFirst ? `${dg.calDay.dateLabel} <span class="text-[9.5px] font-semibold text-[#605E5C]">(${dg.weekLabel})</span>` : '↳ same day'}
-                </td>
-                <td class="py-1.5 px-2 whitespace-nowrap">
-                  <span class="inline-block px-2 py-[1px] rounded-full text-[10px] font-bold ${shiftBadgeMap[sh.shiftLabel]}">${sh.shiftLabel}</span>
-                </td>
-                <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-[11.5px] text-[#323130] whitespace-nowrap">${sh.mod}</td>
-                <td class="py-1.5 px-2.5 text-right din-num text-[11.5px] font-semibold text-[#001E62]">${hospPct !== null ? `${hospPct}%` : 'No handoff'}</td>
-                <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[11.5px] font-semibold text-[#001E62]">${rtrPct !== null ? `${rtrPct}%` : 'No handoff'}</td>
-                <td class="py-1.5 px-2.5 text-right din-num text-[11.5px] font-semibold text-[#252423]">${compPct}% <span class="text-[10px] text-[#605E5C]">(${compSum}/${assSum})</span></td>
-              </tr>
-            `;
-          }).join('');
-        }).join('');
+      if (titleEl) titleEl.textContent = 'Daily Shift Log';
+      if (subEl) {
+        subEl.textContent = `Shift handoff quality & Jolt task completion for Store #${store.id} through ${model.weekObj.shortLabel} (${totalShiftsInScope} shifts)`;
       }
+
+      headEl.innerHTML = `
+        <tr class="bg-[#001E62] text-white text-[9.5px] uppercase tracking-wider">
+          <th class="py-1.5 px-2.5 border-b border-white/15 text-left">Date</th>
+          <th class="py-1.5 px-2.5 border-b border-r border-white/15 text-left">Reporting Instance</th>
+          <th class="py-1.5 px-2.5 border-b border-white/15 text-right">Read the Room Hospitality Quality</th>
+          <th class="py-1.5 px-2.5 border-b border-r border-white/15 text-right">RaceTrac Ready Quality</th>
+          <th class="py-1.5 px-2.5 border-b border-white/15 text-right">RaceTrac Ready Completion</th>
+        </tr>
+      `;
+
+      bodyEl.innerHTML = dayEntries.map((dg, dIdx) => {
+        const rowBg = dIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
+        return dg.shifts.map((sh, sIdx) => {
+          const isFirst = sIdx === 0;
+          const isLast = sIdx === 2;
+          const divider = isLast ? 'border-b-2 border-b-[#CBD5E1]' : 'border-b border-b-[#F1F5F9]';
+          const assSum = sh.tasks.clean.assigned + sh.tasks.stocked.assigned + sh.tasks.food.assigned;
+          const compSum = sh.tasks.clean.completed + sh.tasks.stocked.completed + sh.tasks.food.completed;
+          const compPct = assSum > 0 ? Math.round((compSum / assSum) * 100) : 0;
+
+          const r = sh.ratings;
+          const hospPct = r ? Math.round(((r.greet + r.sincere + r.care + r.own + r.blast) / 25) * 100) : null;
+          const rtrPct = r ? Math.round(((r.clean + r.stocked + r.food) / 9) * 100) : null;
+
+          return `
+            <tr class="${rowBg} ${divider} hover:bg-[#EFF6FF]/60">
+              <td class="py-1.5 px-2.5 text-[11.5px] whitespace-nowrap ${isFirst ? 'font-bold text-[#001E62]' : 'text-[#94A3B8]'}">
+                ${isFirst ? `${dg.calDay.dateLabel} <span class="text-[9.5px] font-semibold text-[#605E5C]">(${dg.weekLabel})</span>` : '↳ same day'}
+              </td>
+              <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] whitespace-nowrap">
+                <span class="inline-block px-2 py-[1px] rounded-full text-[10px] font-bold ${shiftBadgeMap[sh.shiftLabel]}">${sh.shiftLabel}</span>
+              </td>
+              <td class="py-1.5 px-2.5 text-right din-num text-[11.5px] font-semibold text-[#001E62]">${hospPct !== null ? `${hospPct}%` : 'No handoff'}</td>
+              <td class="py-1.5 px-2.5 border-r border-[#E2E8F0] text-right din-num text-[11.5px] font-semibold text-[#001E62]">${rtrPct !== null ? `${rtrPct}%` : 'No handoff'}</td>
+              <td class="py-1.5 px-2.5 text-right din-num text-[11.5px] font-semibold text-[#252423]">${compPct}% <span class="text-[10px] text-[#605E5C]">(${compSum}/${assSum})</span></td>
+            </tr>
+          `;
+        }).join('');
+      }).join('');
     }
 
     function computeStoreWeekBusinessMetrics(store, weekIdx) {
@@ -2611,7 +2568,7 @@
         `;
       }).join('');
 
-      // 3. SSC District Dropdown (Always lists all 10 districts; selecting one resets GM Pair & Store)
+      // 3. SSC District Dropdown
       const districts = ['ALL', ...Array.from(new Set(STORES.map(s => s.district)))];
       const distListEl = document.getElementById('districtDropdownList');
       if (distListEl) {
@@ -2625,7 +2582,7 @@
         }).join('');
       }
 
-      // 4. SSC GM Pair Dropdown (Always lists all 10 GM pairs; selecting one resets District & Store)
+      // 4. SSC GM Pair Dropdown
       const pairMap = [];
       for (let i = 0; i < STORES.length; i += 2) {
         pairMap.push({ pairId: STORES[i].pairId, label: STORES[i].pairLabel, district: STORES[i].district });
@@ -2661,7 +2618,6 @@
         if (!DEMO_GM_PAIR_IDS.includes(storeId)) return;
         state.selectedStoreId = storeId;
       } else {
-        // SSC View: Selecting a store (or All Stores) resets District and GM Pair so only one filter is active at a time
         state.selectedStoreId = storeId;
         state.selectedDistrict = 'ALL';
         state.selectedPairId = 'ALL';
@@ -2672,7 +2628,6 @@
     }
 
     function selectDistrict(district) {
-      // SSC View: Filtering by District resets GM Pair and Store to ALL
       state.selectedDistrict = district;
       state.selectedPairId = 'ALL';
       state.selectedStoreId = 'ALL';
@@ -2682,7 +2637,6 @@
     }
 
     function selectGmPair(pairId) {
-      // SSC View: Filtering by GM Pair resets District and Store to ALL
       state.selectedPairId = pairId;
       state.selectedDistrict = 'ALL';
       state.selectedStoreId = 'ALL';
