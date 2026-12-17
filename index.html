@@ -276,7 +276,7 @@
             <button id="btnSscView" onclick="setViewMode('ssc')" class="pbi-btn-slicer-item">SSC View</button>
           </div>
 
-          <!-- SSC-ONLY SLICERS: District, GM Pair, Pillar -->
+          <!-- SSC-ONLY SLICERS: District, GM Pair (mutually exclusive with each other and Store) -->
           <div id="sscDistrictSlicerWrap" class="ssc-only flex items-center gap-1 relative">
             <span class="text-[9px] uppercase tracking-wider text-[#93B4F5] font-semibold">District:</span>
             <div id="districtSlicerBtn" onclick="toggleDropdown('districtDropdown')" class="pbi-slicer min-w-[118px]">
@@ -301,7 +301,7 @@
             </div>
           </div>
 
-          <!-- Store Selector (GM View: limited to own store + partner store; SSC View: all 20 stores filtered by District/Pair) -->
+          <!-- Store Selector (GM View: limited to own store + partner store; SSC View: All Stores or single store, mutually exclusive with District & GM Pair) -->
           <div class="flex items-center gap-1 relative">
             <span class="text-[9px] uppercase tracking-wider text-[#93B4F5] font-semibold">Store:</span>
             <div id="storeSlicerBtn" onclick="toggleDropdown('storeDropdown')" class="pbi-slicer min-w-[146px]">
@@ -314,24 +314,11 @@
             </div>
           </div>
 
-          <!-- SSC-ONLY Pillar Filter -->
-          <div id="sscPillarSlicerWrap" class="ssc-only flex items-center gap-1 relative">
-            <span class="text-[9px] uppercase tracking-wider text-[#93B4F5] font-semibold">Pillar:</span>
-            <div id="pillarSlicerBtn" onclick="toggleDropdown('pillarDropdown')" class="pbi-slicer min-w-[126px]">
-              <span id="pillarSlicerLabel" class="font-semibold text-[#252423] truncate">All Pillars</span>
-              <svg class="w-3 h-3 text-[#605E5C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
-            </div>
-            <div id="pillarDropdown" class="hidden absolute right-0 top-[28px] w-64 bg-white text-[#252423] border border-[#8A8886] shadow-lg z-50 max-h-72 overflow-y-auto pbi-scroll">
-              <div class="px-2.5 py-1 bg-[#F3F2F1] border-b border-[#E1DFDD] text-[10px] font-bold text-[#605E5C] uppercase">Filter / Focus Pillar</div>
-              <div id="pillarDropdownList"></div>
-            </div>
-          </div>
-
           <!-- Through Week Slicer -->
           <div class="flex items-center gap-1 relative">
             <span class="text-[9px] uppercase tracking-wider text-[#93B4F5] font-semibold">Through Week:</span>
             <div id="weekSlicerBtn" onclick="toggleDropdown('weekDropdown')" class="pbi-slicer min-w-[164px]">
-              <span id="weekSlicerLabel" class="font-semibold text-[#252423] truncate">Week 8 (Mar 17–23)</span>
+              <span id="weekSlicerLabel" class="font-semibold text-[#252423] truncate">Week 8 (Mar 16–22)</span>
               <svg class="w-3 h-3 text-[#605E5C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
             </div>
             <div id="weekDropdown" class="hidden absolute right-0 top-[28px] w-64 bg-white text-[#252423] border border-[#8A8886] shadow-lg z-50 max-h-72 overflow-y-auto pbi-scroll">
@@ -373,10 +360,12 @@
             <!-- Side 1: Official Cumulative Score + Overall Rank -->
             <div class="pr-2 flex flex-col justify-between h-full">
               <div class="flex items-center justify-between gap-2">
-                <div id="heroScoreLabel" class="text-[12.5px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight">
+                <div id="heroScoreLabel" class="text-[12.5px] font-bold tracking-[0.05em] uppercase text-[#93B4F5] leading-tight truncate">
                   Cumulative Composite Score
                 </div>
-                <span id="heroStoreEquipBadges" class="flex items-center gap-1"></span>
+                <span id="heroScopeBadge" class="ssc-only text-[9.5px] font-bold text-[#FBC02D] bg-white/10 border border-white/15 px-1.5 py-[1px] rounded-[2px] shrink-0">
+                  All 20 Stores
+                </span>
               </div>
               <div class="flex items-end justify-between gap-4">
                 <div class="flex flex-col gap-0.5">
@@ -390,12 +379,12 @@
                     cumulative score (Week 1 through selected week)
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <div id="heroRankWrap" class="flex flex-col items-end gap-0.5 shrink-0">
                   <div class="flex items-baseline gap-1">
                     <span id="heroRankVal" class="din-num font-bold text-[36px] leading-none text-white">#12</span>
                     <span id="heroRankTotal" class="text-[13px] text-white/75 font-semibold">/ 20</span>
                   </div>
-                  <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
+                  <span id="heroRankCaption" class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
                 </div>
               </div>
             </div>
@@ -414,15 +403,15 @@
                     <span id="heroImpDeltaVal" class="din-num font-bold text-[38px] leading-none text-[#38BDF8]">+10.4 pts</span>
                   </div>
                   <div id="heroBaselineRef" class="text-[11.5px] text-white/85 font-medium leading-tight truncate">
-                    vs. 71% baseline composite (Base 1 + Base 2 pooled)
+                    vs. 71% baseline composite
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                <div id="heroImpRankWrap" class="flex flex-col items-end gap-0.5 shrink-0">
                   <div class="flex items-baseline gap-1">
                     <span id="heroImpRankVal" class="din-num font-bold text-[36px] leading-none text-[#38BDF8]">#3</span>
                     <span id="heroImpRankTotal" class="text-[13px] text-[#38BDF8]/85 font-semibold">/ 20</span>
                   </div>
-                  <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
+                  <span id="heroImpRankCaption" class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#93B4F5] leading-tight">Rank</span>
                 </div>
               </div>
             </div>
@@ -608,11 +597,11 @@
            ===================================================================== -->
       <div id="page-drillthrough" class="hidden flex-1 p-3 flex flex-col gap-3">
 
-        <!-- Top Drilldown Header & Store Score Summary Card -->
+        <!-- Top Drilldown Header & Store/Scope Score Summary Card -->
         <div class="pbi-visual px-4 py-2.5 flex items-center justify-between gap-6 shrink-0 bg-white h-[92px]">
-          <div class="arch-badge hidden">Drilldown Header + Store Summary New Card</div>
+          <div class="arch-badge hidden">Drilldown Header + Scope Summary New Card</div>
 
-          <!-- Left: Back Arrow + Blue Store Name -->
+          <!-- Left: Back Arrow + Blue Scope/Store Name -->
           <div class="flex items-center gap-3 shrink-0">
             <button onclick="switchPage('overview')" class="w-8 h-8 rounded-full border border-[#8A8886] hover:bg-[#F3F2F1] flex items-center justify-center text-[#252423] cursor-pointer transition shrink-0" title="Back to Executive Overview">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -622,7 +611,6 @@
                 <span id="dtStoreName" class="font-bold text-[18px] text-[#001E62] tracking-tight">
                   Store #0563 - B. Kim
                 </span>
-                <span id="dtStoreBadges" class="flex items-center gap-1"></span>
               </div>
               <div id="dtStoreMeta" class="text-[11px] text-[#605E5C]">Tampa Bay District • Partner: Store #0491 (E. Ortiz)</div>
             </div>
@@ -648,9 +636,9 @@
                 <div class="flex flex-col items-end gap-0.5 shrink-0">
                   <div class="flex items-baseline gap-1">
                     <span id="dtHeroRankVal" class="din-num font-bold text-[28px] leading-none text-[#001E62]">#12</span>
-                    <span class="text-[12px] text-[#605E5C] font-semibold">/ 20</span>
+                    <span id="dtHeroRankTotal" class="text-[12px] text-[#605E5C] font-semibold">/ 20</span>
                   </div>
-                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
+                  <span id="dtHeroRankCaption" class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
                 </div>
               </div>
             </div>
@@ -674,7 +662,7 @@
                     <span id="dtHeroImpRankVal" class="din-num font-bold text-[28px] leading-none text-[#0284C7]">#3</span>
                     <span id="dtHeroImpRankTotal" class="text-[12px] text-[#0284C7] font-semibold">/ 20</span>
                   </div>
-                  <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
+                  <span id="dtHeroImpRankCaption" class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#605E5C] leading-tight">Rank</span>
                 </div>
               </div>
             </div>
@@ -748,7 +736,7 @@
           <div class="arch-badge hidden">Table Visual — Daily Shift Log</div>
           <div class="pbi-visual-header ssc-only">
             <span class="text-[9.5px] font-semibold text-[#605E5C]">Shift Grain Table</span>
-            <button onclick="showFormulaToast('DAX: Grain = Store x Date x Shift (3 shifts/day, up to 21 handoffs/wk). SSC View shows assigned/completed Jolt tasks per RaceTrac Ready pillar and all 8 handoff ratings.')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer">ƒx View DAX Formula</button>
+            <button onclick="showFormulaToast('DAX: Grain = Store x Date x Shift (3 shifts/day, up to 21 handoffs/wk). SSC View shows assigned/completed Jolt tasks per RaceTrac Ready pillar and all 8 handoff ratings across the active filter scope.')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer">ƒx View DAX Formula</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
@@ -793,7 +781,7 @@
           <div class="arch-badge hidden">Table Visual — Revenue, Basket Size, and Frequency</div>
           <div class="pbi-visual-header ssc-only">
             <span class="text-[9.5px] font-semibold text-[#605E5C]">Business Impact</span>
-            <button onclick="showFormulaToast('DAX: Weekly Store Revenue, Avg Basket Size, and Guest Visit Frequency correlated with weekly true Composite % across Baseline 1–2 and Weeks 1–8')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer">ƒx View DAX Formula</button>
+            <button onclick="showFormulaToast('DAX: Weekly Revenue, Avg Basket Size, and Guest Visit Frequency aggregated across the active filter scope for Baseline 1–2 and Weeks 1–8')" class="ssc-only text-[#001E62] hover:text-[#252423] text-[10px] font-bold cursor-pointer">ƒx View DAX Formula</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
@@ -949,7 +937,7 @@
         isHospitality: false,
         color: '#963D96',
         maxPerHandoff: 3,
-        tooltip: 'Measures Jolt food-service task completion (including fryer/froyo stations where applicable) and shift handoff food quality ratings.'
+        tooltip: 'Measures Jolt food-service task completion and shift handoff food quality ratings.'
       }
     ];
 
@@ -968,21 +956,20 @@
     ];
 
     // 20 stores arranged in 10 GM pairs (consecutive pairs 0&1, 2&3, ..., 18&19).
-    // Includes realistic varied starting profiles, improvement trajectories (with several Level Up 10+ pt stores),
-    // fryer flags (+155 Fresh For You Food weekly tasks) and froyo flags (+51 Fresh For You Food weekly tasks).
+    // Underlying fryer (+155 Food tasks/wk) and froyo (+51 Food tasks/wk) flags remain strictly in the data model (no UI tags).
     const STORES = [
       { id: '0112', gm: 'D. Brooks', district: 'Atlanta North', fryer: true,  froyo: false, startLevel: 0.87, growth: 0.05 },
       { id: '0204', gm: 'K. Patel',  district: 'Atlanta North', fryer: false, froyo: true,  startLevel: 0.84, growth: 0.06 },
       { id: '0319', gm: 'M. Torres', district: 'Charlotte Metro', fryer: true, froyo: false, startLevel: 0.82, growth: 0.07 },
       { id: '0512', gm: 'J. Vance',  district: 'Charlotte Metro', fryer: false, froyo: false, startLevel: 0.75, growth: 0.12 },
-      { id: '0418', gm: 'A. Morales', district: 'Metro Atlanta', fryer: true,  froyo: false, startLevel: 0.68, growth: 0.16 }, // 10+ pt Level Up
-      { id: '0346', gm: 'L. Bennett', district: 'Metro Atlanta', fryer: false, froyo: false, startLevel: 0.67, growth: 0.15 }, // 10+ pt Level Up
+      { id: '0418', gm: 'A. Morales', district: 'Metro Atlanta', fryer: true,  froyo: false, startLevel: 0.68, growth: 0.16 },
+      { id: '0346', gm: 'L. Bennett', district: 'Metro Atlanta', fryer: false, froyo: false, startLevel: 0.67, growth: 0.15 },
       { id: '0625', gm: 'R. Alvarez', district: 'Orlando Central', fryer: true, froyo: true,  startLevel: 0.77, growth: 0.09 },
-      { id: '0708', gm: 'T. Nguyen',  district: 'Orlando Central', fryer: false, froyo: false, startLevel: 0.70, growth: 0.14 }, // 10+ pt Level Up
+      { id: '0708', gm: 'T. Nguyen',  district: 'Orlando Central', fryer: false, froyo: false, startLevel: 0.70, growth: 0.14 },
       { id: '0155', gm: 'S. Jenkins', district: 'Savannah Coast', fryer: false, froyo: false, startLevel: 0.76, growth: 0.08 },
       { id: '0288', gm: 'C. Henderson', district: 'Savannah Coast', fryer: true, froyo: false, startLevel: 0.69, growth: 0.13 },
       { id: '0491', gm: 'E. Ortiz',  district: 'Tampa Bay',     fryer: false, froyo: false, startLevel: 0.74, growth: 0.11 },
-      { id: '0563', gm: 'B. Kim',    district: 'Tampa Bay',     fryer: true,  froyo: false, startLevel: 0.66, growth: 0.16 }, // User store — 10+ pt Level Up
+      { id: '0563', gm: 'B. Kim',    district: 'Tampa Bay',     fryer: true,  froyo: false, startLevel: 0.66, growth: 0.16 },
       { id: '0639', gm: 'N. Foster', district: 'Jacksonville',  fryer: false, froyo: true,  startLevel: 0.73, growth: 0.09 },
       { id: '0772', gm: 'H. Diaz',   district: 'Jacksonville',  fryer: true,  froyo: false, startLevel: 0.68, growth: 0.10 },
       { id: '0804', gm: 'P. Ross',   district: 'Greenville Upstate', fryer: false, froyo: false, startLevel: 0.72, growth: 0.08 },
@@ -1012,8 +999,6 @@
     // =========================================================================
     // 2. DETERMINISTIC RAW SHIFT & WEEKLY COUNT GENERATOR (10 WEEKS x 21 SHIFTS)
     // =========================================================================
-    // Every weekly count is built directly by summing its 21 daily shift records (7 days x 3 shifts),
-    // ensuring shift-level drilldowns and weekly/cumulative rollups reconcile 100% identically.
     function seededRand(seed) {
       const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
       return x - Math.floor(x);
@@ -1024,9 +1009,6 @@
     }
 
     function buildCompetitionCalendar() {
-      // 10 weeks * 7 days = 70 days starting Tuesday Jan 12 through Monday Mar 22 (non-leap calendar: Jan 31, Feb 28)
-      // Wait: Jan 12 to Jan 31 = 20 days; Feb 1 to Feb 28 = 28 days (48); Mar 1 to Mar 22 = 22 days -> total 70 days!
-      // Tue Jan 12 -> Day 70 is Mon Mar 22! (12..18=7, 19..25=14, 26..Feb1=21, Feb2..8=28, Feb9..15=35, Feb16..22=42, Feb23..Mar1=49, Mar2..8=56, Mar9..15=63, Mar16..22=70).
       const weekdays = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
       const months = [
         { name: 'Jan', max: 31 },
@@ -1061,7 +1043,6 @@
     const CALENDAR_DAYS = buildCompetitionCalendar();
     const MOD_ROSTER = ['J. Rivera', 'M. Patel', 'D. Brooks', 'T. Vance', 'R. Alvarez', 'S. Jenkins', 'E. Ortiz', 'N. Foster', 'C. Morales', 'L. Chen'];
 
-    // Distribute a weekly task total cleanly across 21 shifts
     function splitWeeklyTasksAcrossShifts(weeklyTotal, seedOffset) {
       const base = Math.floor(weeklyTotal / 21);
       const rem = weeklyTotal % 21;
@@ -1073,25 +1054,21 @@
       return arr;
     }
 
-    // Build raw data for all 20 stores across all 10 weeks
     const RAW_STORE_DATA = {};
 
     function generateAllRawData() {
       STORES.forEach((store, stIdx) => {
         const storeNum = Number(store.id);
-        // Typical weekly tasks assigned: Clean 88, Stocked 35, Food 120 (+155 fryer, +51 froyo)
-        const baseCleanWk = 88 + ((stIdx % 3) - 1) * 2; // 86..90 around 88
-        const baseStockedWk = 35 + ((stIdx % 3) - 1);   // 34..36 around 35
+        const baseCleanWk = 88 + ((stIdx % 3) - 1) * 2;
+        const baseStockedWk = 35 + ((stIdx % 3) - 1);
         const baseFoodWk = 120 + (store.fryer ? 155 : 0) + (store.froyo ? 51 : 0);
 
         const weeksData = [];
 
         for (let w = 0; w < 10; w++) {
-          // Progress factor: 0 in Baseline 1, slight wobble in Baseline 2, steady ramp across Weeks 1..8
           const compProgress = w <= 1 ? (w * 0.04) : (0.18 + ((w - 2) / 7) * 0.82);
           const perfLevel = Math.min(0.96, Math.max(0.48, store.startLevel + store.growth * compProgress));
 
-          // Slight realistic +/-1 task variation by week
           const wkVar = ((w + stIdx) % 3) - 1;
           const cleanAssignedWk = baseCleanWk + wkVar;
           const stockedAssignedWk = baseStockedWk + (w % 2 === 0 ? 0 : 1);
@@ -1101,7 +1078,6 @@
           const stockedShiftAssigned = splitWeeklyTasksAcrossShifts(stockedAssignedWk, stIdx * 2 + w);
           const foodShiftAssigned = splitWeeklyTasksAcrossShifts(foodAssignedWk, stIdx * 3 + w);
 
-          // Determine handoffs completed this week (18 to 21 out of 21 shifts)
           const missedHandoffs = perfLevel > 0.86 ? 0 : (perfLevel > 0.75 ? (w % 2) : (1 + (w % 2)));
           const handoffsTarget = Math.max(17, 21 - missedHandoffs);
 
@@ -1115,17 +1091,15 @@
 
           for (let s = 0; s < 21; s++) {
             const dInW = Math.floor(s / 3);
-            const shiftIdx = s % 3; // 0=1st, 1=2nd, 2=3rd
+            const shiftIdx = s % 3;
             const calDay = CALENDAR_DAYS[w * 7 + dInW];
             const seed = storeNum * 1000 + w * 31 + s * 7;
             const r1 = seededRand(seed + 1);
             const r2 = seededRand(seed + 2);
             const r3 = seededRand(seed + 3);
 
-            // Shift performance modifier (1st slightly higher, 3rd slightly tighter)
             const shiftMod = shiftIdx === 0 ? 0.025 : (shiftIdx === 1 ? 0 : -0.025);
 
-            // Tasks assigned & completed per RaceTrac Ready pillar
             const cAss = cleanShiftAssigned[s];
             const stAss = stockedShiftAssigned[s];
             const fAss = foodShiftAssigned[s];
@@ -1142,18 +1116,15 @@
             wkStockedAss += stAss; wkStockedComp += stComp;
             wkFoodAss += fAss; wkFoodComp += fComp;
 
-            // Handoff completed check (miss late-week 3rd shifts first if <21)
             const handoffDone = s < handoffsTarget || shiftIdx !== 2;
             let ratings = null;
 
             if (handoffDone && wkHandoffs < handoffsTarget) {
               wkHandoffs++;
-              // 3 RaceTrac Ready pillar ratings (1-3)
               const qClean = clampInt(1 + (perfLevel + 0.04 + shiftMod + (seededRand(seed + 11) - 0.48) * 0.42) * 2.05, 1, 3);
               const qStocked = clampInt(1 + (perfLevel - 0.02 + shiftMod + (seededRand(seed + 12) - 0.48) * 0.44) * 2.05, 1, 3);
               const qFood = clampInt(1 + (perfLevel + 0.01 + shiftMod + (seededRand(seed + 13) - 0.48) * 0.42) * 2.05, 1, 3);
 
-              // 5 Read the Room Hospitality behavior ratings (1-5)
               const bGreet = clampInt(1 + (perfLevel + 0.04 + shiftMod + (seededRand(seed + 21) - 0.48) * 0.36) * 4.1, 1, 5);
               const bSincere = clampInt(1 + (perfLevel + 0.01 + shiftMod + (seededRand(seed + 22) - 0.48) * 0.36) * 4.1, 1, 5);
               const bCare = clampInt(1 + (perfLevel - 0.01 + shiftMod + (seededRand(seed + 23) - 0.48) * 0.38) * 4.1, 1, 5);
@@ -1182,6 +1153,8 @@
             }
 
             shifts.push({
+              storeId: store.id,
+              storeGm: store.gm,
               calDay,
               shiftLabel: shiftIdx === 0 ? '1st' : (shiftIdx === 1 ? '2nd' : '3rd'),
               shiftIdx,
@@ -1196,17 +1169,12 @@
             });
           }
 
-          // Avius guest responses for the week (green, yellow, red counts)
-          // Total responses ~ 115 to 175 per week; rescaled Guest Impact = ((G - R)/Total + 1) / 2
           const totalResponses = 125 + ((storeNum + w * 7) % 45);
-          // Target rescaled guest impact tracks perfLevel closely
           const targetGuestRescaled = Math.min(0.94, Math.max(0.56, perfLevel + (seededRand(storeNum * 50 + w) - 0.5) * 0.04));
-          // Since Rescaled = (G - R + Total) / (2 * Total), G - R = Total * (2 * targetGuestRescaled - 1)
           const yellowShare = Math.max(0.10, Math.min(0.24, 0.22 - (perfLevel - 0.65) * 0.25));
           const yellow = clampInt(totalResponses * yellowShare, 8, Math.floor(totalResponses * 0.35));
           const nonYellow = totalResponses - yellow;
           const desiredNet = totalResponses * (2 * targetGuestRescaled - 1);
-          // G + R = nonYellow, G - R = desiredNet => G = (nonYellow + desiredNet) / 2
           const green = clampInt((nonYellow + desiredNet) / 2, 10, nonYellow);
           const red = Math.max(0, nonYellow - green);
 
@@ -1246,11 +1214,11 @@
     generateAllRawData();
 
     // =========================================================================
-    // 3. TRUE POOLED CUMULATIVE SCORING ENGINE (NEVER AVERAGES WEEKLY %s)
+    // 3. TRUE POOLED CUMULATIVE SCORING ENGINE (SUPPORTS 1 OR MULTIPLE STORES)
     // =========================================================================
-    // Pools raw counts across any slice of weeks (e.g., [0,1] for Baseline, [2..selectedIdx] for Competition, or [w] for single week)
-    function computePooledMetrics(storeId, weekIndices) {
-      const storeWeeks = RAW_STORE_DATA[storeId];
+    // Pools raw counts across one or more storeIds and any slice of weekIndices (never averages percentages)
+    function computePooledMetricsForStores(storeIds, weekIndices) {
+      const ids = Array.isArray(storeIds) ? storeIds : [storeIds];
       const totals = {
         cleanAss: 0, cleanComp: 0,
         stockedAss: 0, stockedComp: 0,
@@ -1261,40 +1229,42 @@
         green: 0, yellow: 0, red: 0, aviusTotal: 0
       };
 
-      weekIndices.forEach(wIdx => {
-        const wk = storeWeeks[wIdx];
-        if (!wk) return;
-        totals.cleanAss += wk.tasks.clean.assigned;
-        totals.cleanComp += wk.tasks.clean.completed;
-        totals.stockedAss += wk.tasks.stocked.assigned;
-        totals.stockedComp += wk.tasks.stocked.completed;
-        totals.foodAss += wk.tasks.food.assigned;
-        totals.foodComp += wk.tasks.food.completed;
+      ids.forEach(storeId => {
+        const storeWeeks = RAW_STORE_DATA[storeId];
+        if (!storeWeeks) return;
+        weekIndices.forEach(wIdx => {
+          const wk = storeWeeks[wIdx];
+          if (!wk) return;
+          totals.cleanAss += wk.tasks.clean.assigned;
+          totals.cleanComp += wk.tasks.clean.completed;
+          totals.stockedAss += wk.tasks.stocked.assigned;
+          totals.stockedComp += wk.tasks.stocked.completed;
+          totals.foodAss += wk.tasks.food.assigned;
+          totals.foodComp += wk.tasks.food.completed;
 
-        totals.handoffs += wk.handoffs;
-        totals.qClean += wk.ratingsSum.clean;
-        totals.qStocked += wk.ratingsSum.stocked;
-        totals.qFood += wk.ratingsSum.food;
+          totals.handoffs += wk.handoffs;
+          totals.qClean += wk.ratingsSum.clean;
+          totals.qStocked += wk.ratingsSum.stocked;
+          totals.qFood += wk.ratingsSum.food;
 
-        totals.bGreet += wk.ratingsSum.greet;
-        totals.bSincere += wk.ratingsSum.sincere;
-        totals.bCare += wk.ratingsSum.care;
-        totals.bOwn += wk.ratingsSum.own;
-        totals.bBlast += wk.ratingsSum.blast;
+          totals.bGreet += wk.ratingsSum.greet;
+          totals.bSincere += wk.ratingsSum.sincere;
+          totals.bCare += wk.ratingsSum.care;
+          totals.bOwn += wk.ratingsSum.own;
+          totals.bBlast += wk.ratingsSum.blast;
 
-        totals.green += wk.avius.green;
-        totals.yellow += wk.avius.yellow;
-        totals.red += wk.avius.red;
-        totals.aviusTotal += wk.avius.total;
+          totals.green += wk.avius.green;
+          totals.yellow += wk.avius.yellow;
+          totals.red += wk.avius.red;
+          totals.aviusTotal += wk.avius.total;
+        });
       });
 
       const totalTasksAss = totals.cleanAss + totals.stockedAss + totals.foodAss;
       const totalTasksComp = totals.cleanComp + totals.stockedComp + totals.foodComp;
 
-      // Component 1: RaceTrac Ready Completion (10% weight) — exact ratio 0..1
       const rtrCompletion = totalTasksAss > 0 ? (totalTasksComp / totalTasksAss) : 0;
 
-      // Pillar-level completion ratios
       const pillarCompletion = {
         welcome: null,
         personal: null,
@@ -1304,15 +1274,12 @@
         food: totals.foodAss > 0 ? (totals.foodComp / totals.foodAss) : 0
       };
 
-      // Component 2: RaceTrac Ready Quality (15% weight) = sum of 3 pillar ratings / (9 * handoffs)
       const rtrQualSum = totals.qClean + totals.qStocked + totals.qFood;
       const rtrQuality = totals.handoffs > 0 ? (rtrQualSum / (9 * totals.handoffs)) : 0;
 
-      // Component 3: Read the Room Hospitality Quality (30% weight) = sum of 5 behavior ratings / (25 * handoffs)
       const hospQualSum = totals.bGreet + totals.bSincere + totals.bCare + totals.bOwn + totals.bBlast;
       const hospQuality = totals.handoffs > 0 ? (hospQualSum / (25 * totals.handoffs)) : 0;
 
-      // Individual Pillar Quality ratios
       const pillarQuality = {
         welcome: totals.handoffs > 0 ? ((totals.bGreet + totals.bSincere) / (10 * totals.handoffs)) : 0,
         personal: totals.handoffs > 0 ? (totals.bCare / (5 * totals.handoffs)) : 0,
@@ -1322,7 +1289,6 @@
         food: totals.handoffs > 0 ? (totals.qFood / (3 * totals.handoffs)) : 0
       };
 
-      // Individual Hospitality Behavior ratios (each 1-5 per handoff)
       const behaviorQuality = {
         greet: totals.handoffs > 0 ? (totals.bGreet / (5 * totals.handoffs)) : 0,
         sincere: totals.handoffs > 0 ? (totals.bSincere / (5 * totals.handoffs)) : 0,
@@ -1331,12 +1297,9 @@
         blast: totals.handoffs > 0 ? (totals.bBlast / (5 * totals.handoffs)) : 0
       };
 
-      // Component 4: Guest Impact (45% weight) = ((greens - reds) / totalResponses + 1) / 2
       const guestRawNet = totals.aviusTotal > 0 ? ((totals.green - totals.red) / totals.aviusTotal) : 0;
       const guestImpact = (guestRawNet + 1) / 2;
 
-      // Composite = 10% Completion + 30% Read the Room Hospitality Quality + 15% RaceTrac Ready Quality + 45% Guest Impact
-      // Calculated from exact cumulative components first, then converted to percentage (0..100)
       const compositeRatio =
         0.10 * rtrCompletion +
         0.30 * hospQuality +
@@ -1379,6 +1342,10 @@
       };
     }
 
+    function computePooledMetrics(storeId, weekIndices) {
+      return computePooledMetricsForStores([storeId], weekIndices);
+    }
+
     // =========================================================================
     // 4. APPLICATION STATE (DEFAULT: GM VIEW, USER STORE #0563, PARTNER #0491)
     // =========================================================================
@@ -1388,11 +1355,10 @@
 
     const state = {
       viewMode: 'gm', // 'gm' (default) | 'ssc'
-      selectedStoreId: DEMO_USER_STORE_ID,
+      selectedStoreId: DEMO_USER_STORE_ID, // In GM View: '0563' or '0491'; in SSC View: 'ALL' or a specific store ID
       selectedWeek: 10, // 1..10 (1=Base 1, 2=Base 2, 3..10=Weeks 1..8)
-      selectedDistrict: 'ALL', // SSC filter
-      selectedPairId: 'ALL',   // SSC filter
-      selectedPillarFilter: 'ALL', // SSC filter ('ALL' or pillar id 1..6)
+      selectedDistrict: 'ALL', // SSC filter (mutually exclusive with GM Pair & Store)
+      selectedPairId: 'ALL',   // SSC filter (mutually exclusive with District & Store)
       leaderboardSort: 'overall', // 'overall' | 'improved' | 'pair'
       activePage: 'overview', // 'overview' | 'drillthrough'
       drillthroughPillarId: 6,
@@ -1400,7 +1366,6 @@
       showArchNotes: false
     };
 
-    // Format helpers: whole numbers for all % scores, 1 decimal + "pts" for improvement
     function fmtWholePct(val) {
       return `${Math.round(val)}%`;
     }
@@ -1416,9 +1381,6 @@
       const activeIdx = state.selectedWeek - 1;
       const isBaselineMode = weekObj.isBaseline;
 
-      // Baseline score is ALWAYS Baseline 1 + Baseline 2 pooled (indices [0, 1]).
-      // If viewing a Baseline week (1 or 2), active display period is Baseline pooled [0, 1] (or [0] on B1, [0,1] on B2?
-      // Rule 2: "Baseline score: Baseline 1 + Baseline 2 pooled. Competition score: Week 1 through the selected week, pooled.")
       const baselineIndices = [0, 1];
       const competitionIndices = [];
       if (!isBaselineMode) {
@@ -1433,7 +1395,6 @@
           ? baselineMetrics
           : computePooledMetrics(s.id, competitionIndices);
 
-        // Improvement = competition composite minus baseline composite, in points
         const impPts = isBaselineMode
           ? 0
           : (activeMetrics.compositePct - baselineMetrics.compositePct);
@@ -1466,7 +1427,6 @@
         const s1 = allStores[i];
         const s2 = allStores[i + 1];
         const pairImpPts = s1.impPts + s2.impPts;
-        // Pooled composite across or display both stores' scores
         const avgCompPct = (s1.activeCompositePct + s2.activeCompositePct) / 2;
         allGmPairs.push({
           pairId: s1.pairId,
@@ -1482,21 +1442,175 @@
       allGmPairs.sort((a, b) => b.pairImpPts - a.pairImpPts);
       allGmPairs.forEach((p, idx) => { p.pairRank = idx + 1; });
 
-      // Apply SSC Filters to leaderboard list if in SSC mode
+      // Build District Rankings (10 districts) for SSC District-filtered views
+      const districtNames = Array.from(new Set(STORES.map(s => s.district)));
+      const allDistricts = districtNames.map(dName => {
+        const dStoreIds = STORES.filter(s => s.district === dName).map(s => s.id);
+        const dBase = computePooledMetricsForStores(dStoreIds, baselineIndices);
+        const dActive = isBaselineMode ? dBase : computePooledMetricsForStores(dStoreIds, competitionIndices);
+        const dImp = isBaselineMode ? 0 : (dActive.compositePct - dBase.compositePct);
+        return {
+          district: dName,
+          storeIds: dStoreIds,
+          baselineMetrics: dBase,
+          activeMetrics: dActive,
+          impPts: dImp
+        };
+      });
+      const distByComp = [...allDistricts].sort((a, b) => b.activeMetrics.compositePct - a.activeMetrics.compositePct);
+      distByComp.forEach((d, idx) => { d.officialRank = idx + 1; });
+      const distByImp = [...allDistricts].sort((a, b) => b.impPts - a.impPts);
+      distByImp.forEach((d, idx) => { d.improvedRank = idx + 1; });
+
+      // Build GM Pair Pooled Rankings (10 pairs) for SSC GM-Pair-filtered views
+      const allPairPooled = allGmPairs.map(p => {
+        const pStoreIds = [p.storeA.id, p.storeB.id];
+        const pBase = computePooledMetricsForStores(pStoreIds, baselineIndices);
+        const pActive = isBaselineMode ? pBase : computePooledMetricsForStores(pStoreIds, competitionIndices);
+        const pPooledImp = isBaselineMode ? 0 : (pActive.compositePct - pBase.compositePct);
+        return {
+          ...p,
+          storeIds: pStoreIds,
+          baselineMetrics: pBase,
+          activeMetrics: pActive,
+          pooledImpPts: pPooledImp
+        };
+      });
+      const pairByComp = [...allPairPooled].sort((a, b) => b.activeMetrics.compositePct - a.activeMetrics.compositePct);
+      pairByComp.forEach((p, idx) => { p.compRank = idx + 1; });
+      const pairByPooledImp = [...allPairPooled].sort((a, b) => b.pooledImpPts - a.pooledImpPts);
+      pairByPooledImp.forEach((p, idx) => { p.pooledImpRank = idx + 1; });
+
+      // Determine active scope (GM View = single selected store; SSC View = holistic All 20 Stores OR single active filter: District, GM Pair, or Store)
       let filteredStores = allStores;
       let filteredPairs = allGmPairs;
-      if (state.viewMode === 'ssc') {
+      let scope = null;
+
+      if (state.viewMode === 'gm') {
+        const st = allStores.find(s => s.id === state.selectedStoreId) || allStores.find(s => s.id === DEMO_USER_STORE_ID);
+        scope = {
+          type: 'store',
+          isSingleStore: true,
+          storeIds: [st.id],
+          stores: [st],
+          singleStore: st,
+          badgeText: `Store #${st.id}`,
+          title: `Store #${st.id} - ${st.gm}`,
+          meta: `${st.district} District · GM Pair Partner: Store #${st.partnerId} (${st.partnerGm})`,
+          baselineMetrics: st.baselineMetrics,
+          activeMetrics: st.activeMetrics,
+          impPts: st.impPts,
+          isLevelUp: st.isLevelUp,
+          rankVal: `#${st.officialRank}`,
+          rankTotal: '/ 20',
+          rankCaption: 'Rank',
+          impRankVal: isBaselineMode ? '—' : `#${st.improvedRank}`,
+          impRankTotal: isBaselineMode ? '' : '/ 20',
+          impRankCaption: 'Rank'
+        };
+      } else {
+        // SSC View: Mutually exclusive filter (at most ONE of District, GM Pair, or Store is active; otherwise holistic All 20 Stores)
         if (state.selectedDistrict !== 'ALL') {
-          filteredStores = filteredStores.filter(s => s.district === state.selectedDistrict);
-          filteredPairs = filteredPairs.filter(p => p.district === state.selectedDistrict);
-        }
-        if (state.selectedPairId !== 'ALL') {
-          filteredStores = filteredStores.filter(s => s.pairId === state.selectedPairId);
-          filteredPairs = filteredPairs.filter(p => p.pairId === state.selectedPairId);
+          filteredStores = allStores.filter(s => s.district === state.selectedDistrict);
+          filteredPairs = allGmPairs.filter(p => p.district === state.selectedDistrict);
+          const dObj = allDistricts.find(d => d.district === state.selectedDistrict);
+          scope = {
+            type: 'district',
+            isSingleStore: false,
+            storeIds: dObj.storeIds,
+            stores: filteredStores,
+            singleStore: null,
+            badgeText: `${dObj.district} (${filteredStores.length} stores)`,
+            title: `${dObj.district} District`,
+            meta: `${filteredStores.length} Pilot Stores Pooled (${filteredStores.map(s => '#' + s.id).join(', ')})`,
+            baselineMetrics: dObj.baselineMetrics,
+            activeMetrics: dObj.activeMetrics,
+            impPts: dObj.impPts,
+            isLevelUp: !isBaselineMode && dObj.impPts >= 10.0,
+            rankVal: `#${dObj.officialRank}`,
+            rankTotal: '/ 10',
+            rankCaption: 'District Rank',
+            impRankVal: isBaselineMode ? '—' : `#${dObj.improvedRank}`,
+            impRankTotal: isBaselineMode ? '' : '/ 10',
+            impRankCaption: 'District Rank'
+          };
+        } else if (state.selectedPairId !== 'ALL') {
+          filteredStores = allStores.filter(s => s.pairId === state.selectedPairId);
+          filteredPairs = allGmPairs.filter(p => p.pairId === state.selectedPairId);
+          const pObj = allPairPooled.find(p => p.pairId === state.selectedPairId);
+          scope = {
+            type: 'pair',
+            isSingleStore: false,
+            storeIds: pObj.storeIds,
+            stores: filteredStores,
+            singleStore: null,
+            badgeText: `GM Pair ${pObj.label}`,
+            title: `GM Pair ${pObj.label}`,
+            meta: `${pObj.district} District · GMs: ${pObj.gms} (2 Stores Pooled)`,
+            baselineMetrics: pObj.baselineMetrics,
+            activeMetrics: pObj.activeMetrics,
+            impPts: pObj.pooledImpPts,
+            isLevelUp: !isBaselineMode && pObj.pooledImpPts >= 10.0,
+            rankVal: `#${pObj.compRank}`,
+            rankTotal: '/ 10',
+            rankCaption: 'Pair Rank',
+            impRankVal: isBaselineMode ? '—' : `#${pObj.pairRank}`,
+            impRankTotal: isBaselineMode ? '' : '/ 10',
+            impRankCaption: 'Pair Rank'
+          };
+        } else if (state.selectedStoreId !== 'ALL') {
+          const st = allStores.find(s => s.id === state.selectedStoreId) || allStores[0];
+          filteredStores = [st];
+          filteredPairs = allGmPairs.filter(p => p.pairId === st.pairId);
+          scope = {
+            type: 'store',
+            isSingleStore: true,
+            storeIds: [st.id],
+            stores: [st],
+            singleStore: st,
+            badgeText: `Store #${st.id}`,
+            title: `Store #${st.id} - ${st.gm}`,
+            meta: `${st.district} District · GM Pair Partner: Store #${st.partnerId} (${st.partnerGm})`,
+            baselineMetrics: st.baselineMetrics,
+            activeMetrics: st.activeMetrics,
+            impPts: st.impPts,
+            isLevelUp: st.isLevelUp,
+            rankVal: `#${st.officialRank}`,
+            rankTotal: '/ 20',
+            rankCaption: 'Store Rank',
+            impRankVal: isBaselineMode ? '—' : `#${st.improvedRank}`,
+            impRankTotal: isBaselineMode ? '' : '/ 20',
+            impRankCaption: 'Store Rank'
+          };
+        } else {
+          // Holistic All 20 Pilot Stores
+          const allIds = STORES.map(s => s.id);
+          const fleetBase = computePooledMetricsForStores(allIds, baselineIndices);
+          const fleetActive = isBaselineMode ? fleetBase : computePooledMetricsForStores(allIds, competitionIndices);
+          const fleetImp = isBaselineMode ? 0 : (fleetActive.compositePct - fleetBase.compositePct);
+          const levelUpCount = allStores.filter(s => s.isLevelUp).length;
+          scope = {
+            type: 'all',
+            isSingleStore: false,
+            storeIds: allIds,
+            stores: allStores,
+            singleStore: null,
+            badgeText: 'All 20 Pilot Stores',
+            title: 'All Pilot Stores (20 Stores)',
+            meta: 'Holistic Competition View · 10 Districts · 10 GM Pairs Pooled',
+            baselineMetrics: fleetBase,
+            activeMetrics: fleetActive,
+            impPts: fleetImp,
+            isLevelUp: !isBaselineMode && fleetImp >= 10.0,
+            rankVal: '20',
+            rankTotal: 'stores',
+            rankCaption: 'Pilot Scope',
+            impRankVal: isBaselineMode ? '—' : `${levelUpCount}`,
+            impRankTotal: isBaselineMode ? '' : '/ 20',
+            impRankCaption: isBaselineMode ? 'Rank' : 'Level Up (10+)'
+          };
         }
       }
-
-      const activeStore = allStores.find(s => s.id === state.selectedStoreId) || allStores.find(s => s.id === DEMO_USER_STORE_ID);
 
       return {
         weekObj,
@@ -1504,9 +1618,10 @@
         activePeriodIndices,
         baselineIndices,
         allStores,
+        allGmPairs,
         filteredStores,
         filteredPairs,
-        activeStore
+        scope
       };
     }
 
@@ -1514,9 +1629,10 @@
     // 5. VIEW MODE & MASTER RENDER DISPATCHER
     // =========================================================================
     function setViewMode(mode) {
-      state.viewMode = mode === 'ssc' ? 'ssc' : 'gm';
+      const nextMode = mode === 'ssc' ? 'ssc' : 'gm';
+      if (state.viewMode === nextMode) return;
+      state.viewMode = nextMode;
 
-      // Body class controls strict visibility of .ssc-only elements (formulas, fx buttons, weights, SSC slicers)
       document.body.classList.toggle('gm-view', state.viewMode === 'gm');
       document.body.classList.toggle('ssc-view', state.viewMode === 'ssc');
 
@@ -1524,23 +1640,25 @@
       document.getElementById('btnSscView')?.classList.toggle('active', state.viewMode === 'ssc');
       document.getElementById('footerViewBadge').textContent = state.viewMode === 'gm' ? 'GM View' : 'SSC View';
 
-      // Header note "Refreshes weekly on Mondays." required in GM View
       const gmNote = document.getElementById('gmRefreshNote');
       if (gmNote) {
         gmNote.classList.toggle('hidden', state.viewMode !== 'gm');
       }
 
       if (state.viewMode === 'gm') {
-        // Reset SSC-only filters and restrict store selection to GM's own store or partner store
         state.selectedDistrict = 'ALL';
         state.selectedPairId = 'ALL';
-        state.selectedPillarFilter = 'ALL';
         if (!DEMO_GM_PAIR_IDS.includes(state.selectedStoreId)) {
           state.selectedStoreId = DEMO_USER_STORE_ID;
         }
         if (state.showArchNotes) {
           toggleArchNotes();
         }
+      } else {
+        // SSC View starts as a holistic picture of the competition across all 20 shops
+        state.selectedDistrict = 'ALL';
+        state.selectedPairId = 'ALL';
+        state.selectedStoreId = 'ALL';
       }
 
       closeAllDropdowns();
@@ -1548,7 +1666,7 @@
       renderAll();
       showInfoToast(state.viewMode === 'gm'
         ? 'Switched to GM View (Store selector restricted to your GM pair; formulas & weights hidden)'
-        : 'Switched to SSC View (All 20 stores, full slicers, DAX formulas/weights, and shift handoff log enabled)');
+        : 'Switched to SSC View (Holistic 20-store view; filter by District, GM Pair, or Store)');
     }
 
     function renderAll() {
@@ -1565,8 +1683,6 @@
     }
 
     function updateTooltipsForViewMode() {
-      // GM View: tooltips explain what each metric measures, NEVER weights or formulas.
-      // SSC View: tooltips include formulas & weights.
       const heroCard = document.getElementById('heroKpiCard');
       const qualCard = document.getElementById('cardPillarQuality');
       const compCard = document.getElementById('cardPillarCompletion');
@@ -1578,7 +1694,7 @@
         if (compCard) compCard.title = 'Measures the share of assigned Jolt tasks completed across Clean & Reliable Stores, Stocked & Ready to Shop, and Fresh For You Food.';
         if (impCard) impCard.title = 'Measures store-wide Avius net guest rating from green, yellow, and red feedback responses.';
       } else {
-        if (heroCard) heroCard.title = 'Composite = 10% RTR Completion + 30% Hospitality Quality + 15% RTR Quality + 45% Guest Impact (pooled cumulatively).';
+        if (heroCard) heroCard.title = 'Composite = 10% RTR Completion + 30% Hospitality Quality + 15% RTR Quality + 45% Guest Impact (pooled cumulatively across active scope).';
         if (qualCard) qualCard.title = 'Hospitality Quality = sum(5 behaviors)/(25*handoffs) [30% wt] | RTR Quality = sum(3 pillars)/(9*handoffs) [15% wt].';
         if (compCard) compCard.title = 'RTR Completion = total completed tasks / total assigned tasks across all 3 RTR pillars [10% wt].';
         if (impCard) impCard.title = 'Guest Impact = (((Greens - Reds) / Total) + 1) / 2 [Store-level only, 45% wt].';
@@ -1586,7 +1702,14 @@
     }
 
     function updateHeaderSlicers(model) {
-      document.getElementById('storeSlicerLabel').textContent = `Store #${model.activeStore.id} - ${model.activeStore.gm}`;
+      const storeLabelEl = document.getElementById('storeSlicerLabel');
+      if (state.viewMode === 'ssc' && state.selectedStoreId === 'ALL') {
+        storeLabelEl.textContent = 'All Stores (20)';
+      } else {
+        const st = STORES.find(s => s.id === state.selectedStoreId) || STORES.find(s => s.id === DEMO_USER_STORE_ID);
+        storeLabelEl.textContent = `Store #${st.id} - ${st.gm}`;
+      }
+
       document.getElementById('weekSlicerLabel').textContent = model.weekObj.label;
 
       const distLabel = document.getElementById('districtSlicerLabel');
@@ -1599,16 +1722,6 @@
         } else {
           const found = STORES.find(s => s.pairId === state.selectedPairId);
           pairLabel.textContent = found ? `#${found.pairId.replace('-', ' & #')}` : state.selectedPairId;
-        }
-      }
-
-      const pillarLabel = document.getElementById('pillarSlicerLabel');
-      if (pillarLabel) {
-        if (state.selectedPillarFilter === 'ALL') {
-          pillarLabel.textContent = 'All Pillars';
-        } else {
-          const p = PILLARS.find(x => x.id === Number(state.selectedPillarFilter));
-          pillarLabel.textContent = p ? p.title : 'All Pillars';
         }
       }
     }
@@ -1627,50 +1740,44 @@
     // =========================================================================
     // 6. PAGE 1: EXECUTIVE OVERVIEW RENDERING
     // =========================================================================
-    function buildStoreEquipmentBadges(store, isDarkBg = false) {
-      const badges = [];
-      if (store.fryer) {
-        badges.push(`<span class="${isDarkBg ? 'bg-white/15 text-white border-white/25' : 'bg-[#F3E8FF] text-[#6B21A8] border-[#D8B4FE]'} border text-[9px] font-bold uppercase px-1.5 py-[1px] rounded-[2px]" title="+155 weekly Fresh For You Food Jolt tasks">Fryer</span>`);
-      }
-      if (store.froyo) {
-        badges.push(`<span class="${isDarkBg ? 'bg-white/15 text-white border-white/25' : 'bg-[#FCE7F3] text-[#9D174D] border-[#F9A8D4]'} border text-[9px] font-bold uppercase px-1.5 py-[1px] rounded-[2px]" title="+51 weekly Fresh For You Food Jolt tasks">Froyo</span>`);
-      }
-      return badges.join('');
-    }
-
     function renderOverview(model) {
-      const s = model.activeStore;
-      const m = s.activeMetrics;
-      const baseM = s.baselineMetrics;
+      const sc = model.scope;
+      const m = sc.activeMetrics;
+      const baseM = sc.baselineMetrics;
 
       // 1. Hero Navy Card
       document.getElementById('heroScoreLabel').textContent = model.isBaselineMode
         ? 'Baseline Composite Score'
         : 'Cumulative Composite Score';
       document.getElementById('heroScoreVal').textContent = fmtWholePct(m.compositePct);
-      document.getElementById('heroStoreEquipBadges').innerHTML = buildStoreEquipmentBadges(s, true);
+
+      const scopeBadgeEl = document.getElementById('heroScopeBadge');
+      if (scopeBadgeEl) {
+        scopeBadgeEl.textContent = sc.badgeText;
+      }
 
       const levelUpEl = document.getElementById('heroLevelUpBadge');
       if (levelUpEl) {
-        levelUpEl.classList.toggle('hidden', !s.isLevelUp);
+        levelUpEl.classList.toggle('hidden', !(sc.isSingleStore && sc.isLevelUp));
       }
 
       document.getElementById('heroScoreDelta').textContent = model.isBaselineMode
         ? 'Baseline 1 + Baseline 2 pooled (Jan 12–25)'
         : `Week 1 through ${model.weekObj.shortLabel} pooled (${model.activePeriodIndices.length} wk${model.activePeriodIndices.length > 1 ? 's' : ''})`;
 
-      document.getElementById('heroRankVal').textContent = `#${s.officialRank}`;
+      document.getElementById('heroRankVal').textContent = sc.rankVal;
+      document.getElementById('heroRankTotal').textContent = sc.rankTotal;
+      document.getElementById('heroRankCaption').textContent = sc.rankCaption;
 
       const impEl = document.getElementById('heroImpDeltaVal');
       if (model.isBaselineMode) {
         impEl.textContent = '0.0 pts';
-        document.getElementById('heroImpRankVal').textContent = '—';
-        document.getElementById('heroImpRankTotal').textContent = '';
       } else {
-        impEl.textContent = fmtImpPts(s.impPts, true);
-        document.getElementById('heroImpRankVal').textContent = `#${s.improvedRank}`;
-        document.getElementById('heroImpRankTotal').textContent = '/ 20';
+        impEl.textContent = fmtImpPts(sc.impPts, true);
       }
+      document.getElementById('heroImpRankVal').textContent = sc.impRankVal;
+      document.getElementById('heroImpRankTotal').textContent = sc.impRankTotal;
+      document.getElementById('heroImpRankCaption').textContent = sc.impRankCaption;
       document.getElementById('heroBaselineRef').textContent = `vs. ${fmtWholePct(baseM.compositePct)} baseline composite`;
 
       // 2. Cumulative Score Component Cards (Whole number %)
@@ -1694,7 +1801,7 @@
       document.getElementById('kpiImpBar').style.width = `${impWhole}%`;
       document.getElementById('kpiImpSub').textContent = 'net guest rating (greens minus reds)';
 
-      // 3. Six Pillar Tiles (Grouped under Read the Room Hospitality & RaceTrac Ready, with Pillar Colors, NO combined pillar score)
+      // 3. Six Pillar Tiles
       const hospPillars = PILLARS.filter(p => p.isHospitality);
       const readyPillars = PILLARS.filter(p => !p.isHospitality);
 
@@ -1719,11 +1826,6 @@
       const compVal = metrics.pillarCompletionPct[pillar.key];
       const compPct = compVal === null ? null : Math.round(compVal);
 
-      const isFocusedBySscFilter = state.viewMode === 'ssc' && state.selectedPillarFilter !== 'ALL' && Number(state.selectedPillarFilter) === pillar.id;
-      const dimBySscFilter = state.viewMode === 'ssc' && state.selectedPillarFilter !== 'ALL' && Number(state.selectedPillarFilter) !== pillar.id;
-
-      const focusClass = isFocusedBySscFilter ? 'ring-2 ring-[#001E62]' : (dimBySscFilter ? 'opacity-55' : '');
-
       const tooltipText = state.viewMode === 'gm'
         ? pillar.tooltip
         : (pillar.isHospitality
@@ -1735,7 +1837,7 @@
              oncontextmenu="openPillarContextMenu(event, ${pillar.id})"
              title="${tooltipText}"
              style="border-top: 4px solid ${pillar.color};"
-             class="pbi-visual pillar-action-card ${focusClass} px-3 py-2 h-full flex flex-col justify-between cursor-pointer relative">
+             class="pbi-visual pillar-action-card px-3 py-2 h-full flex flex-col justify-between cursor-pointer relative">
           <div class="arch-badge hidden">Pillar Tile (Quality & Completion Only)</div>
           <div class="pbi-visual-header">
             <span class="text-[9px] font-semibold text-[#605E5C]">${pillar.group}</span>
@@ -1782,6 +1884,7 @@
     function renderLeaderboardMatrix(model) {
       const sortMode = state.leaderboardSort;
       const isBase = model.isBaselineMode;
+      const isGmView = state.viewMode === 'gm';
 
       document.getElementById('lbBaselineNotice')?.classList.toggle('hidden', !isBase);
 
@@ -1802,22 +1905,24 @@
       if (sortMode === 'pair') {
         document.getElementById('lbSubtitle').textContent = isBase
           ? 'Baseline – official ranking starts Week 1.'
-          : `GM-Pair Improvement · ${model.filteredPairs.length} pairs`;
+          : `GM-Pair Improvement · ${model.filteredPairs.length} pair${model.filteredPairs.length === 1 ? '' : 's'}`;
         document.getElementById('lbCol2Header').textContent = 'GM Pair';
         document.getElementById('lbCol3Header').textContent = 'Scores';
         document.getElementById('lbCol4Header').textContent = 'Pair Imp.';
 
         bodyEl.innerHTML = model.filteredPairs.map(pair => {
-          const hasYou = pair.storeA.id === DEMO_USER_STORE_ID || pair.storeB.id === DEMO_USER_STORE_ID;
-          const involvesSelected = pair.storeA.id === state.selectedStoreId || pair.storeB.id === state.selectedStoreId;
+          const hasYou = isGmView && (pair.storeA.id === DEMO_USER_STORE_ID || pair.storeB.id === DEMO_USER_STORE_ID);
+          const isSelectedPairSsc = !isGmView && state.selectedPairId === pair.pairId;
+          const involvesSelectedStore = state.selectedStoreId !== 'ALL' && (pair.storeA.id === state.selectedStoreId || pair.storeB.id === state.selectedStoreId);
           const rowBg = hasYou
             ? 'bg-[#EFF6FF] border-l-2 border-l-[#E31837]'
-            : (involvesSelected ? 'bg-[#F8FAFC]' : '');
+            : ((isSelectedPairSsc || involvesSelectedStore) ? 'bg-[#EFF6FF] font-semibold' : '');
           const impColor = pair.pairImpPts >= 0 ? 'text-[#0284C7] font-bold' : 'text-[#D9272E] font-bold';
           const pairLevelUp = !isBase && (pair.storeA.isLevelUp || pair.storeB.isLevelUp);
+          const rowClick = !isGmView ? `onclick="selectGmPair('${state.selectedPairId === pair.pairId ? 'ALL' : pair.pairId}')"` : '';
 
           return `
-            <div class="grid grid-cols-12 items-center py-1.5 px-1 text-[11px] ${rowBg}">
+            <div ${rowClick} class="grid grid-cols-12 items-center py-1.5 px-1 text-[11px] ${rowBg} ${!isGmView ? 'cursor-pointer hover:bg-[#EFF6FF]/70' : ''}">
               <div class="col-span-1 din-num font-bold text-[#605E5C]">${isBase ? '—' : pair.pairRank}</div>
               <div class="col-span-5 truncate pr-1">
                 <div class="flex items-center gap-1 min-w-0 flex-wrap">
@@ -1844,29 +1949,30 @@
       document.getElementById('lbSubtitle').textContent = isBase
         ? 'Baseline – official ranking starts Week 1.'
         : (sortMode === 'improved'
-          ? `Improvement vs. Base · ${rows.length} stores`
-          : `Official Cumulative · ${rows.length} stores`);
+          ? `Improvement vs. Base · ${rows.length} store${rows.length === 1 ? '' : 's'}`
+          : `Official Cumulative · ${rows.length} store${rows.length === 1 ? '' : 's'}`);
       document.getElementById('lbCol2Header').textContent = 'Store';
       document.getElementById('lbCol3Header').textContent = isBase ? 'Base' : 'Comp.';
       document.getElementById('lbCol4Header').textContent = 'Improv.';
 
       bodyEl.innerHTML = rows.map(st => {
         const displayRank = isBase ? '—' : (sortMode === 'improved' ? st.improvedRank : st.officialRank);
-        const isYou = st.id === DEMO_USER_STORE_ID;
-        const isPair = st.id === DEMO_PARTNER_STORE_ID;
-        const isSelected = st.id === state.selectedStoreId;
+        const isYou = isGmView && st.id === DEMO_USER_STORE_ID;
+        const isPair = isGmView && st.id === DEMO_PARTNER_STORE_ID;
+        const isSelected = state.selectedStoreId === st.id;
 
         const rowBg = isYou
           ? 'bg-[#FEF2F2]/70 border-l-2 border-l-[#E31837] font-semibold'
           : (isPair
             ? 'bg-[#EFF6FF] border-l-2 border-l-[#1D4ED8] font-semibold'
-            : (isSelected ? 'bg-[#F8FAFC] font-semibold' : ''));
+            : (isSelected ? 'bg-[#EFF6FF] font-semibold' : ''));
 
         const deltaColor = st.impPts >= 0 ? 'text-[#0284C7]' : 'text-[#D9272E]';
-        const canSelectRow = state.viewMode === 'ssc' || DEMO_GM_PAIR_IDS.includes(st.id);
+        const canSelectRow = !isGmView || DEMO_GM_PAIR_IDS.includes(st.id);
+        const clickTarget = (!isGmView && state.selectedStoreId === st.id) ? 'ALL' : st.id;
 
         return `
-          <div onclick="${canSelectRow ? `selectStore('${st.id}')` : ''}"
+          <div onclick="${canSelectRow ? `selectStore('${clickTarget}')` : ''}"
                class="grid grid-cols-12 items-center py-1 px-1 text-[11px] ${rowBg} ${canSelectRow ? 'cursor-pointer hover:bg-[#EFF6FF]/70' : ''}">
             <div class="col-span-1 din-num font-bold text-[#605E5C]">${displayRank}</div>
             <div class="col-span-5 truncate pr-1 flex items-center gap-1">
@@ -1887,34 +1993,34 @@
     // 7. PAGE 2: PILLAR DRILLDOWN, WEEKLY COLORED TRENDS & SHIFT HANDOFF LOG
     // =========================================================================
     function renderDrillthrough(model) {
-      const store = model.activeStore;
-      const m = store.activeMetrics;
-      const baseM = store.baselineMetrics;
+      const sc = model.scope;
+      const m = sc.activeMetrics;
+      const baseM = sc.baselineMetrics;
 
-      // Header summary
-      document.getElementById('dtStoreName').textContent = `Store #${store.id} - ${store.gm}`;
-      document.getElementById('dtStoreBadges').innerHTML = buildStoreEquipmentBadges(store, false);
-      document.getElementById('dtStoreMeta').textContent = `${store.district} District · GM Pair Partner: Store #${store.partnerId} (${store.partnerGm})`;
+      // Header summary populated directly from active scope (single store, district, GM pair, or all 20 stores)
+      document.getElementById('dtStoreName').textContent = sc.title;
+      document.getElementById('dtStoreMeta').textContent = sc.meta;
 
       document.getElementById('dtHeroScoreLabel').textContent = model.isBaselineMode
         ? 'Baseline Composite Score'
         : 'Cumulative Composite Score';
       document.getElementById('dtHeroScoreVal').textContent = fmtWholePct(m.compositePct);
-      document.getElementById('dtHeroLevelUp')?.classList.toggle('hidden', !store.isLevelUp);
+      document.getElementById('dtHeroLevelUp')?.classList.toggle('hidden', !(sc.isSingleStore && sc.isLevelUp));
       document.getElementById('dtHeroScoreSub').textContent = model.isBaselineMode
         ? 'Baseline 1 + Baseline 2 pooled'
         : `Week 1 through ${model.weekObj.shortLabel} pooled`;
-      document.getElementById('dtHeroRankVal').textContent = `#${store.officialRank}`;
+      document.getElementById('dtHeroRankVal').textContent = sc.rankVal;
+      document.getElementById('dtHeroRankTotal').textContent = sc.rankTotal;
+      document.getElementById('dtHeroRankCaption').textContent = sc.rankCaption;
 
       if (model.isBaselineMode) {
         document.getElementById('dtHeroImpDeltaVal').textContent = '0.0 pts';
-        document.getElementById('dtHeroImpRankVal').textContent = '—';
-        document.getElementById('dtHeroImpRankTotal').textContent = '';
       } else {
-        document.getElementById('dtHeroImpDeltaVal').textContent = fmtImpPts(store.impPts, true);
-        document.getElementById('dtHeroImpRankVal').textContent = `#${store.improvedRank}`;
-        document.getElementById('dtHeroImpRankTotal').textContent = '/ 20';
+        document.getElementById('dtHeroImpDeltaVal').textContent = fmtImpPts(sc.impPts, true);
       }
+      document.getElementById('dtHeroImpRankVal').textContent = sc.impRankVal;
+      document.getElementById('dtHeroImpRankTotal').textContent = sc.impRankTotal;
+      document.getElementById('dtHeroImpRankCaption').textContent = sc.impRankCaption;
       document.getElementById('dtHeroBaselineRef').textContent = `vs. ${fmtWholePct(baseM.compositePct)} baseline composite`;
 
       // Render 6 color-coded Pillar Selector Cards
@@ -1932,9 +2038,9 @@
       if (dotEl) dotEl.style.backgroundColor = activePillar.color;
       document.getElementById('dtChartTitle').textContent = `${activePillar.title} Weekly Performance`;
 
-      renderWeeklyPillarCharts(activePillar, store, model);
-      renderDailyShiftLog(store, model, activePillar);
-      renderBusinessImpactTable(store, model);
+      renderWeeklyPillarCharts(activePillar, sc, model);
+      renderDailyShiftLog(sc, model);
+      renderBusinessImpactTable(sc, model);
     }
 
     function createCompactDrillPillarCard(pillar, metrics) {
@@ -1961,13 +2067,13 @@
       `;
     }
 
-    function renderWeeklyPillarCharts(pillar, store, model) {
+    function renderWeeklyPillarCharts(pillar, scope, model) {
       const chartsGridEl = document.getElementById('dtWeeklyChartsGrid');
       if (!chartsGridEl) return;
 
-      // Compute weekly values for each of the 10 weeks from RAW_STORE_DATA
-      const perWeekMetrics = WEEKS.map((_, wIdx) => computePooledMetrics(store.id, [wIdx]));
-      const baselineRefMetrics = store.baselineMetrics;
+      // Compute weekly pooled values across active scope.storeIds for each of the 10 weeks
+      const perWeekMetrics = WEEKS.map((_, wIdx) => computePooledMetricsForStores(scope.storeIds, [wIdx]));
+      const baselineRefMetrics = scope.baselineMetrics;
       const scoredWeeks = WEEKS.filter(wk => !wk.isBaseline);
 
       if (pillar.isHospitality) {
@@ -2058,15 +2164,15 @@
             <div class="space-y-1.5 my-auto text-[11px]">
               <div class="flex items-center justify-between">
                 <span class="text-[#605E5C]">Tasks Completed:</span>
-                <span class="din-num font-bold text-[#001E62]">${store.activeMetrics.totals[`${pillar.key}Comp`].toLocaleString('en-US')} / ${store.activeMetrics.totals[`${pillar.key}Ass`].toLocaleString('en-US')}</span>
+                <span class="din-num font-bold text-[#001E62]">${scope.activeMetrics.totals[`${pillar.key}Comp`].toLocaleString('en-US')} / ${scope.activeMetrics.totals[`${pillar.key}Ass`].toLocaleString('en-US')}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-[#605E5C]">Handoffs Completed:</span>
-                <span class="din-num font-bold text-[#001E62]">${store.activeMetrics.totals.handoffs.toLocaleString('en-US')}</span>
+                <span class="din-num font-bold text-[#001E62]">${scope.activeMetrics.totals.handoffs.toLocaleString('en-US')}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-[#605E5C]">Rating Points Earned:</span>
-                <span class="din-num font-bold text-[#001E62]">${store.activeMetrics.totals[`q${pillar.key.charAt(0).toUpperCase() + pillar.key.slice(1)}`].toLocaleString('en-US')} / ${(store.activeMetrics.totals.handoffs * 3).toLocaleString('en-US')}</span>
+                <span class="din-num font-bold text-[#001E62]">${scope.activeMetrics.totals[`q${pillar.key.charAt(0).toUpperCase() + pillar.key.slice(1)}`].toLocaleString('en-US')} / ${(scope.activeMetrics.totals.handoffs * 3).toLocaleString('en-US')}</span>
               </div>
             </div>
             <div class="text-[9px] text-[#605E5C]">Quality & Completion shown separately (no blended pillar score)</div>
@@ -2171,54 +2277,64 @@
       `;
     }
 
-    function renderDailyShiftLog(store, model, activePillar) {
+    function renderDailyShiftLog(scope, model) {
       const headEl = document.getElementById('dailyScoreLogHead');
       const bodyEl = document.getElementById('dailyScoreLogBody');
       const subEl = document.getElementById('dailyLogSubtitle');
       const titleEl = document.getElementById('dailyLogTitle');
       if (!headEl || !bodyEl) return;
 
-      // Collect all shifts from Week 1 (Base 1) up through state.selectedWeek, newest day first
-      const storeWeeks = RAW_STORE_DATA[store.id].slice(0, state.selectedWeek);
-      const dayGroups = [];
-      storeWeeks.forEach(wk => {
-        for (let d = 0; d < 7; d++) {
-          const dayShifts = wk.shifts.slice(d * 3, d * 3 + 3);
-          dayGroups.push({
-            weekNum: wk.weekNum,
-            weekLabel: WEEKS[wk.weekIdx].shortLabel,
-            calDay: dayShifts[0].calDay,
-            shifts: dayShifts
-          });
-        }
-      });
-      dayGroups.reverse();
-
-      const totalShifts = dayGroups.length * 3;
       const shiftBadgeMap = {
         '1st': 'bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD]',
         '2nd': 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D]',
         '3rd': 'bg-[#EDE9FE] text-[#5B21B6] border border-[#C4B5FD]'
       };
 
-      // SSC View Rule 3: "Pillar drilldown shows a daily log by shift: tasks assigned and completed by pillar, and that shift's 8 handoff ratings."
-      // We show the full shift log with tasks assigned/completed by RaceTrac Ready pillar and all 8 handoff ratings in SSC View,
-      // and a clean shift summary in GM View (or both cleanly structured; let's provide the exact 3-pillar tasks + 8 handoff ratings in SSC View and a streamlined shift log in GM View).
+      const isMultiStore = !scope.isSingleStore;
+
+      // Build ordered entries newest day first across active scope.stores
+      // For multi-store SSC views (All 20 Stores, District, or GM Pair), list each store's daily 3-shift entries (capped cleanly for DOM speed while covering full scope)
+      const dayEntries = [];
+      for (let wIdx = state.selectedWeek - 1; wIdx >= 0; wIdx--) {
+        const wkLabel = WEEKS[wIdx].shortLabel;
+        for (let d = 6; d >= 0; d--) {
+          scope.stores.forEach(st => {
+            const wkData = RAW_STORE_DATA[st.id][wIdx];
+            const dayShifts = wkData.shifts.slice(d * 3, d * 3 + 3);
+            dayEntries.push({
+              store: st,
+              weekLabel: wkLabel,
+              calDay: dayShifts[0].calDay,
+              shifts: dayShifts
+            });
+          });
+        }
+      }
+
+      const totalShiftsInScope = dayEntries.length * 3;
+      // Cap rendered DOM groups to 140 (420 shift rows) when all 20 stores are pooled so scrolling stays instant
+      const maxGroups = isMultiStore ? 140 : dayEntries.length;
+      const visibleEntries = dayEntries.slice(0, maxGroups);
+
       if (state.viewMode === 'ssc') {
         if (titleEl) titleEl.textContent = 'Daily Log by Shift (Jolt Tasks by Pillar & 8 Handoff Ratings)';
         if (subEl) {
-          subEl.textContent = `Store #${store.id} (${store.gm}) — ${totalShifts} shifts through ${model.weekObj.shortLabel}${store.fryer ? ' · Fryer (+155 Food tasks/wk)' : ''}${store.froyo ? ' · Froyo (+51 Food tasks/wk)' : ''}`;
+          const capNote = totalShiftsInScope > visibleEntries.length * 3
+            ? ` (showing most recent ${(visibleEntries.length * 3).toLocaleString('en-US')} of ${totalShiftsInScope.toLocaleString('en-US')} shift entries)`
+            : ` (${totalShiftsInScope.toLocaleString('en-US')} shifts)`;
+          subEl.textContent = `${scope.title} — through ${model.weekObj.shortLabel}${capNote}`;
         }
 
         headEl.innerHTML = `
           <tr class="bg-[#001E62] text-white text-[9px] uppercase tracking-wider">
-            <th colspan="3" class="py-1.5 px-2 border-b border-r border-white/15 text-left">Shift Context</th>
+            <th colspan="${isMultiStore ? 4 : 3}" class="py-1.5 px-2 border-b border-r border-white/15 text-left">Shift Context</th>
             <th colspan="3" class="py-1.5 px-2 border-b border-r border-white/15 text-center bg-[#002B8C]">Jolt Tasks (Completed / Assigned)</th>
             <th colspan="3" class="py-1.5 px-2 border-b border-r border-white/15 text-center bg-[#0F172A]">RaceTrac Ready Ratings (1–3)</th>
             <th colspan="5" class="py-1.5 px-2 border-b border-white/15 text-center bg-[#1E293B]">Read the Room Hospitality Ratings (1–5)</th>
           </tr>
           <tr class="text-[9px]">
             <th class="py-1.5 px-2 border-b border-[#D2D0CE] whitespace-nowrap">Date</th>
+            ${isMultiStore ? `<th class="py-1.5 px-2 border-b border-[#D2D0CE] whitespace-nowrap">Store</th>` : ''}
             <th class="py-1.5 px-1.5 border-b border-[#D2D0CE] whitespace-nowrap">Shift</th>
             <th class="py-1.5 px-2 border-b border-r border-[#D2D0CE] whitespace-nowrap">MOD</th>
             <th class="py-1.5 px-2 border-b border-[#D2D0CE] text-right whitespace-nowrap" style="border-top: 3px solid #6CCFF0;">Clean</th>
@@ -2235,7 +2351,7 @@
           </tr>
         `;
 
-        bodyEl.innerHTML = dayGroups.map((dg, dIdx) => {
+        bodyEl.innerHTML = visibleEntries.map((dg, dIdx) => {
           const rowBg = dIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
           return dg.shifts.map((sh, sIdx) => {
             const isFirst = sIdx === 0;
@@ -2248,6 +2364,7 @@
                 <td class="py-1 px-2 text-[11px] whitespace-nowrap ${isFirst ? 'font-bold text-[#001E62]' : 'text-[#94A3B8]'}">
                   ${isFirst ? `${dg.calDay.dateLabel} <span class="text-[9px] font-semibold text-[#605E5C]">(${dg.weekLabel})</span>` : '↳ same day'}
                 </td>
+                ${isMultiStore ? `<td class="py-1 px-2 text-[11px] font-semibold text-[#252423] whitespace-nowrap">#${dg.store.id} <span class="text-[9.5px] font-normal text-[#605E5C]">${dg.store.gm.split(' ')[1]}</span></td>` : ''}
                 <td class="py-1 px-1.5 whitespace-nowrap">
                   <span class="inline-block px-1.5 py-[1px] rounded-full text-[9.5px] font-bold ${shiftBadgeMap[sh.shiftLabel]}">${sh.shiftLabel}</span>
                 </td>
@@ -2272,10 +2389,11 @@
           }).join('');
         }).join('');
       } else {
-        // GM View Daily Shift Summary Log (whole-number %s, no formulas/weights)
+        // GM View Daily Shift Summary Log
+        const store = scope.singleStore;
         if (titleEl) titleEl.textContent = 'Daily Shift Log';
         if (subEl) {
-          subEl.textContent = `Shift handoff quality & Jolt task completion for Store #${store.id} through ${model.weekObj.shortLabel} (${totalShifts} shifts)`;
+          subEl.textContent = `Shift handoff quality & Jolt task completion for Store #${store.id} through ${model.weekObj.shortLabel} (${totalShiftsInScope} shifts)`;
         }
 
         headEl.innerHTML = `
@@ -2289,7 +2407,7 @@
           </tr>
         `;
 
-        bodyEl.innerHTML = dayGroups.map((dg, dIdx) => {
+        bodyEl.innerHTML = visibleEntries.map((dg, dIdx) => {
           const rowBg = dIdx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]';
           return dg.shifts.map((sh, sIdx) => {
             const isFirst = sIdx === 0;
@@ -2322,38 +2440,57 @@
       }
     }
 
-    function renderBusinessImpactTable(store, model) {
-      const bodyEl = document.getElementById('businessImpactBody');
-      const subEl = document.getElementById('businessImpactSubtitle');
-      if (!bodyEl) return;
-
-      if (subEl) {
-        subEl.textContent = `Weekly revenue, basket size, and visit frequency for Store #${store.id} through ${model.weekObj.shortLabel}`;
-      }
-
+    function computeStoreWeekBusinessMetrics(store, weekIdx) {
       const storeSeed = Number(store.id) || 563;
       const storeRevenueScale = 0.94 + ((storeSeed % 9) * 0.015) + (store.fryer ? 0.04 : 0);
       const storeBasketScale = 0.96 + ((storeSeed % 7) * 0.012);
       const storeFreqScale = 0.95 + ((storeSeed % 5) * 0.015);
 
+      const wkMetrics = computePooledMetrics(store.id, [weekIdx]);
+      const scoreLift = wkMetrics.compositePct - 74.0;
+
+      const revenue = Math.round((98500 + scoreLift * 1450 + Math.sin((weekIdx + 1) * 0.9) * 1100) * storeRevenueScale);
+      const basketSize = (11.4 + scoreLift * 0.12 + Math.cos((weekIdx + 1) * 0.8) * 0.15) * storeBasketScale;
+      const rawFrequency = (1950 + scoreLift * 80 + Math.sin((weekIdx + 1) * 1.1) * 120) * storeFreqScale;
+      const frequency = Math.max(1400, Math.min(3200, Math.round(rawFrequency)));
+
+      return { revenue, basketSize, frequency };
+    }
+
+    function renderBusinessImpactTable(scope, model) {
+      const bodyEl = document.getElementById('businessImpactBody');
+      const subEl = document.getElementById('businessImpactSubtitle');
+      if (!bodyEl) return;
+
+      if (subEl) {
+        subEl.textContent = `Weekly revenue, basket size, and visit frequency for ${scope.title} through ${model.weekObj.shortLabel}`;
+      }
+
       const rows = WEEKS
         .filter(wk => wk.week <= state.selectedWeek)
         .map((wk, idx) => {
-          const wkMetrics = computePooledMetrics(store.id, [idx]);
-          const compositePctWhole = Math.round(wkMetrics.compositePct);
-          const scoreLift = wkMetrics.compositePct - 74.0;
+          const pooledWkMetrics = computePooledMetricsForStores(scope.storeIds, [idx]);
+          const compositePctWhole = Math.round(pooledWkMetrics.compositePct);
 
-          const revenue = Math.round((98500 + scoreLift * 1450 + Math.sin((idx + 1) * 0.9) * 1100) * storeRevenueScale);
-          const basketSize = Number((11.4 + scoreLift * 0.12 + Math.cos((idx + 1) * 0.8) * 0.15).toFixed(2));
-          const rawFrequency = (1950 + scoreLift * 80 + Math.sin((idx + 1) * 1.1) * 120) * storeFreqScale;
-          const frequency = Math.max(1400, Math.min(3200, Math.round(rawFrequency)));
+          let totalRev = 0;
+          let totalFreq = 0;
+          let weightedBasketSum = 0;
+
+          scope.stores.forEach(st => {
+            const bm = computeStoreWeekBusinessMetrics(st, idx);
+            totalRev += bm.revenue;
+            totalFreq += bm.frequency;
+            weightedBasketSum += bm.basketSize * bm.frequency;
+          });
+
+          const avgBasket = totalFreq > 0 ? Number((weightedBasketSum / totalFreq).toFixed(2)) : 0;
 
           return {
             ...wk,
             compositePctWhole,
-            revenue,
-            basketSize,
-            frequency,
+            revenue: totalRev,
+            basketSize: avgBasket,
+            frequency: totalFreq,
             isSelectedWeek: wk.week === state.selectedWeek
           };
         })
@@ -2415,42 +2552,48 @@
     }
 
     // =========================================================================
-    // 8. SLICER DROPDOWNS & USER INTERACTIONS
+    // 8. SLICER DROPDOWNS & USER INTERACTIONS (MUTUALLY EXCLUSIVE IN SSC VIEW)
     // =========================================================================
     function populateDropdowns() {
-      // 1. Store Dropdown (GM View: only own store + partner store; SSC View: all 20 stores filtered by District/Pair)
+      const isGmView = state.viewMode === 'gm';
+
+      // 1. Store Dropdown
       const storeHeaderEl = document.getElementById('storeDropdownHeader');
       const storeListEl = document.getElementById('storeDropdownList');
 
-      let visibleStores = STORES;
-      if (state.viewMode === 'gm') {
-        visibleStores = STORES.filter(s => DEMO_GM_PAIR_IDS.includes(s.id));
+      if (isGmView) {
+        const gmStores = STORES.filter(s => DEMO_GM_PAIR_IDS.includes(s.id));
         if (storeHeaderEl) storeHeaderEl.textContent = 'Your GM Pair (Kim & Ortiz)';
+        storeListEl.innerHTML = gmStores.map(s => {
+          const isSelected = s.id === state.selectedStoreId;
+          const isYou = s.id === DEMO_USER_STORE_ID;
+          const isPair = s.id === DEMO_PARTNER_STORE_ID;
+          return `
+            <button onclick="selectStore('${s.id}')" class="w-full text-left px-3 py-1.5 text-[11px] flex items-center justify-between gap-2 hover:bg-[#F3F2F1] cursor-pointer ${isSelected ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
+              <span class="flex items-center gap-1 min-w-0 truncate">
+                <span class="truncate">Store #${s.id} - ${s.gm}</span>
+                ${isYou ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">YOU</span>` : ''}
+                ${isPair ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">PAIR</span>` : ''}
+              </span>
+              <span class="text-[9.5px] text-[#605E5C] shrink-0">${s.district}</span>
+            </button>
+          `;
+        }).join('');
       } else {
-        if (state.selectedDistrict !== 'ALL') {
-          visibleStores = visibleStores.filter(s => s.district === state.selectedDistrict);
-        }
-        if (state.selectedPairId !== 'ALL') {
-          visibleStores = visibleStores.filter(s => s.pairId === state.selectedPairId);
-        }
-        if (storeHeaderEl) storeHeaderEl.textContent = `Pilot Stores (${visibleStores.length} of 20)`;
+        if (storeHeaderEl) storeHeaderEl.textContent = 'Filter by Store (Resets District & Pair)';
+        storeListEl.innerHTML = [
+          `<button onclick="selectStore('ALL')" class="w-full text-left px-3 py-1.5 text-[11px] hover:bg-[#F3F2F1] cursor-pointer ${state.selectedStoreId === 'ALL' ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">All Pilot Stores (20)</button>`,
+          ...STORES.map(s => {
+            const isSelected = s.id === state.selectedStoreId;
+            return `
+              <button onclick="selectStore('${s.id}')" class="w-full text-left px-3 py-1.5 text-[11px] flex items-center justify-between gap-2 hover:bg-[#F3F2F1] cursor-pointer ${isSelected ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
+                <span class="truncate">Store #${s.id} - ${s.gm}</span>
+                <span class="text-[9.5px] text-[#605E5C] shrink-0">${s.district}</span>
+              </button>
+            `;
+          })
+        ].join('');
       }
-
-      storeListEl.innerHTML = visibleStores.map(s => {
-        const isSelected = s.id === state.selectedStoreId;
-        const isYou = s.id === DEMO_USER_STORE_ID;
-        const isPair = s.id === DEMO_PARTNER_STORE_ID;
-        return `
-          <button onclick="selectStore('${s.id}')" class="w-full text-left px-3 py-1.5 text-[11px] flex items-center justify-between gap-2 hover:bg-[#F3F2F1] cursor-pointer ${isSelected ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
-            <span class="flex items-center gap-1 min-w-0 truncate">
-              <span class="truncate">Store #${s.id} - ${s.gm}</span>
-              ${isYou ? `<span class="bg-[#E31837] text-white text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">YOU</span>` : ''}
-              ${isPair ? `<span class="bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD] text-[8px] font-bold uppercase px-1 py-[1px] rounded-[2px] leading-none shrink-0">PAIR</span>` : ''}
-            </span>
-            <span class="text-[9.5px] text-[#605E5C] shrink-0">${s.district}</span>
-          </button>
-        `;
-      }).join('');
 
       // 2. Through Week Dropdown
       const weekListEl = document.getElementById('weekDropdownList');
@@ -2468,7 +2611,7 @@
         `;
       }).join('');
 
-      // 3. SSC District Dropdown
+      // 3. SSC District Dropdown (Always lists all 10 districts; selecting one resets GM Pair & Store)
       const districts = ['ALL', ...Array.from(new Set(STORES.map(s => s.district)))];
       const distListEl = document.getElementById('districtDropdownList');
       if (distListEl) {
@@ -2482,17 +2625,15 @@
         }).join('');
       }
 
-      // 4. SSC GM Pair Dropdown
+      // 4. SSC GM Pair Dropdown (Always lists all 10 GM pairs; selecting one resets District & Store)
       const pairMap = [];
       for (let i = 0; i < STORES.length; i += 2) {
-        if (state.selectedDistrict === 'ALL' || STORES[i].district === state.selectedDistrict) {
-          pairMap.push({ pairId: STORES[i].pairId, label: STORES[i].pairLabel, district: STORES[i].district });
-        }
+        pairMap.push({ pairId: STORES[i].pairId, label: STORES[i].pairLabel, district: STORES[i].district });
       }
       const pairListEl = document.getElementById('pairDropdownList');
       if (pairListEl) {
         pairListEl.innerHTML = [
-          `<button onclick="selectGmPair('ALL')" class="w-full text-left px-3 py-1.5 text-[11px] hover:bg-[#F3F2F1] cursor-pointer ${state.selectedPairId === 'ALL' ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">All GM Pairs (${pairMap.length})</button>`,
+          `<button onclick="selectGmPair('ALL')" class="w-full text-left px-3 py-1.5 text-[11px] hover:bg-[#F3F2F1] cursor-pointer ${state.selectedPairId === 'ALL' ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">All GM Pairs (10)</button>`,
           ...pairMap.map(p => `
             <button onclick="selectGmPair('${p.pairId}')" class="w-full text-left px-3 py-1.5 text-[11px] flex items-center justify-between hover:bg-[#F3F2F1] cursor-pointer ${state.selectedPairId === p.pairId ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
               <span class="truncate">${p.label}</span>
@@ -2500,23 +2641,9 @@
           `)
         ].join('');
       }
-
-      // 5. SSC Pillar Dropdown
-      const pillarListEl = document.getElementById('pillarDropdownList');
-      if (pillarListEl) {
-        pillarListEl.innerHTML = [
-          `<button onclick="selectPillarFilter('ALL')" class="w-full text-left px-3 py-1.5 text-[11px] hover:bg-[#F3F2F1] cursor-pointer ${state.selectedPillarFilter === 'ALL' ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">All 6 Pillars</button>`,
-          ...PILLARS.map(p => `
-            <button onclick="selectPillarFilter('${p.id}')" class="w-full text-left px-3 py-1.5 text-[11px] flex items-center gap-2 hover:bg-[#F3F2F1] cursor-pointer ${Number(state.selectedPillarFilter) === p.id ? 'bg-[#EFF6FF] font-bold text-[#001E62]' : 'text-[#252423]'}">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${p.color};"></span>
-              <span class="truncate">${p.title}</span>
-            </button>
-          `)
-        ].join('');
-      }
     }
 
-    const ALL_DROPDOWN_IDS = ['storeDropdown', 'weekDropdown', 'districtDropdown', 'pairDropdown', 'pillarDropdown'];
+    const ALL_DROPDOWN_IDS = ['storeDropdown', 'weekDropdown', 'districtDropdown', 'pairDropdown'];
 
     function toggleDropdown(id) {
       ALL_DROPDOWN_IDS.forEach(otherId => {
@@ -2530,10 +2657,35 @@
     }
 
     function selectStore(storeId) {
-      if (state.viewMode === 'gm' && !DEMO_GM_PAIR_IDS.includes(storeId)) {
-        return;
+      if (state.viewMode === 'gm') {
+        if (!DEMO_GM_PAIR_IDS.includes(storeId)) return;
+        state.selectedStoreId = storeId;
+      } else {
+        // SSC View: Selecting a store (or All Stores) resets District and GM Pair so only one filter is active at a time
+        state.selectedStoreId = storeId;
+        state.selectedDistrict = 'ALL';
+        state.selectedPairId = 'ALL';
       }
-      state.selectedStoreId = storeId;
+      closeAllDropdowns();
+      populateDropdowns();
+      renderAll();
+    }
+
+    function selectDistrict(district) {
+      // SSC View: Filtering by District resets GM Pair and Store to ALL
+      state.selectedDistrict = district;
+      state.selectedPairId = 'ALL';
+      state.selectedStoreId = 'ALL';
+      closeAllDropdowns();
+      populateDropdowns();
+      renderAll();
+    }
+
+    function selectGmPair(pairId) {
+      // SSC View: Filtering by GM Pair resets District and Store to ALL
+      state.selectedPairId = pairId;
+      state.selectedDistrict = 'ALL';
+      state.selectedStoreId = 'ALL';
       closeAllDropdowns();
       populateDropdowns();
       renderAll();
@@ -2541,39 +2693,6 @@
 
     function selectWeek(weekNum) {
       state.selectedWeek = weekNum;
-      closeAllDropdowns();
-      populateDropdowns();
-      renderAll();
-    }
-
-    function selectDistrict(district) {
-      state.selectedDistrict = district;
-      state.selectedPairId = 'ALL';
-      const matching = STORES.filter(s => district === 'ALL' || s.district === district);
-      if (matching.length && !matching.some(s => s.id === state.selectedStoreId)) {
-        state.selectedStoreId = matching[0].id;
-      }
-      closeAllDropdowns();
-      populateDropdowns();
-      renderAll();
-    }
-
-    function selectGmPair(pairId) {
-      state.selectedPairId = pairId;
-      const matching = STORES.filter(s => pairId === 'ALL' || s.pairId === pairId);
-      if (matching.length && !matching.some(s => s.id === state.selectedStoreId)) {
-        state.selectedStoreId = matching[0].id;
-      }
-      closeAllDropdowns();
-      populateDropdowns();
-      renderAll();
-    }
-
-    function selectPillarFilter(pillarFilter) {
-      state.selectedPillarFilter = pillarFilter;
-      if (pillarFilter !== 'ALL') {
-        state.drillthroughPillarId = Number(pillarFilter);
-      }
       closeAllDropdowns();
       populateDropdowns();
       renderAll();
@@ -2662,7 +2781,7 @@
     }
 
     function showFormulaToast(msg) {
-      if (state.viewMode === 'gm') return; // Never display formulas in GM View
+      if (state.viewMode === 'gm') return;
       showInfoToast(msg);
     }
 
